@@ -49,3 +49,11 @@ audio{height:2rem;max-width:15rem;vertical-align:middle}
 .schemen{border:0;padding:0;min-width:0}.schemen legend{grid-column:1/-1;padding:0}
 
 .qr img{background:#fff;padding:6px;border-radius:6px;display:block}
+
+/* Auslastung (Systemseite): SVG vom Server, Farben folgen dem Farbschema */
+.bereiche{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .8rem}.bereiche a{padding:.3rem .7rem;border:1px solid var(--l);border-radius:999px;text-decoration:none;color:var(--f);font-size:.9rem}.bereiche a[aria-current]{background:var(--a);border-color:var(--a);color:var(--at)}.bereiche a.neu{margin-left:auto;color:var(--a)}
+.kacheln{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}.kachel{border:1px solid var(--l);border-radius:10px;padding:.7rem .9rem}.kachel span{display:block;color:var(--r);font-size:.85rem}.kachel b{display:block;font-size:1.8rem;line-height:1.2;font-variant-numeric:tabular-nums}.kachel small{color:var(--r);font-size:.8rem}
+.diagramm{display:block;width:100%;height:auto;font-size:11px;font-variant-numeric:tabular-nums}.diagramm .raster{stroke:var(--l);stroke-width:1}.diagramm .strich{stroke:var(--r);stroke-width:1}.diagramm .achse{fill:var(--r)}
+.diagramm .linie{fill:none;stroke:var(--a);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.diagramm .flaeche{fill:var(--a);opacity:.1}.diagramm .spanne{fill:var(--a);opacity:.3}.diagramm .jetzt{fill:var(--a);stroke:var(--k);stroke-width:2}
+.diagramm .feld{fill:var(--f);opacity:0}.diagramm .feld:hover{opacity:.08}
+@media(forced-colors:active){.diagramm .linie{stroke:CanvasText}.diagramm .flaeche,.diagramm .spanne{fill:CanvasText}}

@@ -88,7 +88,8 @@ systemctl daemon-reload; systemctl enable telefonzentrale-bereitstellung >/dev/n
 [ -f /etc/telefonzentrale/ldap.conf ] && /usr/local/sbin/ldap-einrichten >/dev/null || true
 install -m 644 "$Q/installation/telefonzentrale-kontakte.service" "$Q/installation/telefonzentrale-kontakte.timer" /etc/systemd/system/
 install -m 644 "$Q/installation/telefonzentrale-telefonbuch.service" "$Q/installation/telefonzentrale-telefonbuch.timer" /etc/systemd/system/
-systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer >/dev/null 2>&1 || true
+install -m 644 "$Q/installation/telefonzentrale-systemlast.service" "$Q/installation/telefonzentrale-systemlast.timer" /etc/systemd/system/
+systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer telefonzentrale-systemlast.timer >/dev/null 2>&1 || true
 [ -n "$(ls /var/lib/telefonzentrale/quellen/*-zugang.json 2>/dev/null)" ] && systemctl enable --now telefonzentrale-kontakte.timer >/dev/null 2>&1 || true
 systemctl daemon-reload
 systemctl restart asterisk

@@ -10,6 +10,15 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.9.0] – 2026-12-20
+
+### Neu
+- **Auslastung des MX** unter *System*: Prozessor, Arbeitsspeicher und Prozessortemperatur als Diagramme (1, 6, 24 oder 48 Stunden) mit aktuellen Werten und Tabellenansicht
+- Linie = Durchschnitt, helles Band = Höchstwert je Abschnitt, damit kurze Lastspitzen sichtbar bleiben; Lücken (MX aus) unterbrechen die Linie; Werte beim Drüberfahren mit der Maus
+- Diagramme werden auf dem Server als SVG gezeichnet – weiterhin kein JavaScript, Farben folgen dem gewählten Farbschema
+- Messung jede Minute durch `telefonzentrale-systemlast.timer` (abgeschottet, ohne Netzwerk), Werte der letzten 48 Stunden in `/var/lib/telefonzentrale/systemlast.json`
+- Temperatur aus `coretemp`/`k10temp` („Package id“), sonst `x86_pkg_temp` bzw. dem höchsten Fühler; ohne Fühler entfällt das Diagramm
+
 ## [1.8.1] – 2026-12-20
 
 ### Behoben
@@ -136,7 +145,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.8.1...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/hippie12/telefonzentrale/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...v1.7.0

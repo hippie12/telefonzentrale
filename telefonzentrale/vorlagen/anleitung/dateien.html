@@ -36,6 +36,7 @@
 <tr><td><code>/etc/telefonzentrale/tls/</code> 🔒</td><td>HTTPS-Zertifikat und Schlüssel (selbst ausgestellt)</td></tr>
 <tr><td><code>/var/lib/telefonzentrale/fritz-telefonbuch-*.json</code>, <code>…-kopie.xml</code> 🔒</td><td>Telefonbuch-Abgleich: Stand nach dem letzten Abgleich, Status, Kopie des FRITZ!Box-Telefonbuchs (vor jedem Lauf und vor dem ersten Abgleich)</td></tr>
 <tr><td><code>/var/lib/telefonzentrale/bereitstellung.json</code> 🔒</td><td>Linphone-Einrichtungslinks je Nebenstelle (geheime Kennungen, letzte Abrufe) und ob unverschlüsselter Abruf erlaubt ist</td></tr>
+<tr><td><code>/var/lib/telefonzentrale/systemlast.json</code></td><td>Messwerte der Auslastung (Prozessor, Arbeitsspeicher, Temperatur) der letzten 48 Stunden, für die Diagramme unter <em>System</em></td></tr>
 <tr><td><code>telefonzentrale-bereitstellung.service</code></td><td>kleiner Dienst auf Port 8080 (nur Heimnetz) für den unverschlüsselten Abruf – antwortet nur, wenn erlaubt</td></tr>
 <tr><td><code>/etc/telefonzentrale/ldap.conf</code> 🔒</td><td>Passwörter des LDAP-Verzeichnisses (Lesen für Telefone, Schreiben für die Telefonzentrale). Einrichten: <code>sudo ldap-einrichten</code></td></tr>
 <tr><td><code>/var/lib/ldap/</code>, <code>/etc/ldap/slapd.d/</code> 🔒</td><td>OpenLDAP (Dienst <code>slapd</code>): Verzeichnisdaten und -einstellungen – nur eine Kopie des Telefonbuchs</td></tr>
@@ -44,6 +45,7 @@
 <tr><td><code>telefonzentrale-kontakte.timer</code></td><td>ruft Google/Outlook.com alle 15 Minuten ab: <code>journalctl -u telefonzentrale-kontakte</code></td></tr>
 <tr><td><code>/var/lib/telefonzentrale/sicherungen/</code> 🔒</td><td>automatische Sicherungen vor dem Wiederherstellen (die letzten 10)</td></tr>
 <tr><td><code>telefonzentrale-telefonbuch.timer</code></td><td>gleicht das Telefonbuch alle 2 Minuten ab: <code>systemctl list-timers</code>, Protokoll: <code>journalctl -u telefonzentrale-telefonbuch</code></td></tr>
+<tr><td><code>telefonzentrale-systemlast.timer</code></td><td>misst jede Minute die Auslastung des MX; Protokoll: <code>journalctl -u telefonzentrale-systemlast</code></td></tr>
 <tr><td><code>/etc/systemd/system/telefonzentrale.service</code></td><td>Dienst: <code>sudo systemctl restart telefonzentrale</code></td></tr>
 <tr><td><code>/usr/local/sbin/telefonzentrale-passwort</code></td><td>Werkzeug zum Setzen des Admin-Passworts</td></tr>
 </tbody></table>

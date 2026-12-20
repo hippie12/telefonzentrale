@@ -23,6 +23,7 @@ from . import kontakte as kt
 from . import ldap_verzeichnis as lv
 from . import bereitstellung as bs
 from . import speicher as sp
+from . import systemlast as sl
 from .ami import Ami, AmiFehler
 
 KONFIG = {
@@ -781,7 +782,8 @@ def system():
                 sicherheit.append({"zeit": m.group(1), "art": m.group(2), "konto": m.group(3), "von": m.group(4)})
     return render_template("system.html", einst=einst, status=status, regs=regs, version=__version__,
                            farbschemen=FARBSCHEMEN, gewaehlt=request.cookies.get("farbschema", "auto"),
-                           update=_letzte_zeilen(sp.PFADE["updatelog"], 5), sicherheit=sicherheit[-30:][::-1])
+                           update=_letzte_zeilen(sp.PFADE["updatelog"], 5), sicherheit=sicherheit[-30:][::-1],
+                           last=sl.ansicht(request.args.get("bereich", "24h")))
 
 
 @app.post("/system/neu-laden")

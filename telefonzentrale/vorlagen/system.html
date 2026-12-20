@@ -5,6 +5,19 @@
 <div class="karte"><h2>Version</h2><table class="werte"><tbody>
 <tr><td>Telefonzentrale</td><td><strong>{{ version }}</strong> · <a href="https://github.com/hippie12/telefonzentrale/blob/main/CHANGELOG.md" rel="noopener">Änderungsprotokoll</a></td></tr>
 <tr><td>Asterisk</td><td>{{ einst.AsteriskVersion }}</td></tr></tbody></table></div>
+<div class="karte" id="auslastung"><h2>Auslastung des MX</h2>
+<nav class="bereiche" aria-label="Zeitraum">{% for k, name in last.bereiche.items() %}<a href="?bereich={{ k }}#auslastung"{% if k == last.bereich %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}<a class="neu" href="?bereich={{ last.bereich }}#auslastung">Aktualisieren</a></nav>
+{% if last.aktuell %}<div class="kacheln">
+<div class="kachel"><span>Prozessor</span><b>{{ last.aktuell.cpu }} %</b><small>höchstens {{ last.spitze.cpu }} % im Zeitraum</small></div>
+<div class="kachel"><span>Arbeitsspeicher</span><b>{{ last.aktuell.ram }} GB</b><small>von {{ last.aktuell.ram_ges }} GB belegt ({{ last.aktuell.ram_proz }} %)</small></div>
+{% if last.aktuell.temp %}<div class="kachel"><span>Temperatur (Prozessor)</span><b>{{ last.aktuell.temp }} °C</b><small>höchstens {{ last.spitze.temp }} °C im Zeitraum</small></div>{% endif %}
+</div><p class="hilfetext">Stand {{ last.aktuell.zeit }} Uhr · Linie = Durchschnitt, helles Band = Höchstwert im Abschnitt · gemessen jede Minute · Maus über das Diagramm zeigt die Werte</p>{% endif %}
+<h3>Prozessor</h3>{{ last.cpu|safe }}
+<h3>Arbeitsspeicher</h3>{{ last.ram|safe }}
+{% if last.temp %}<h3>Temperatur</h3>{{ last.temp|safe }}{% endif %}
+{% if last.tabelle %}<details><summary>Als Tabelle</summary><table><thead><tr><th>Zeitraum</th><th>Prozessor Ø</th><th>Prozessor höchstens</th><th>Arbeitsspeicher Ø</th><th>Temperatur höchstens</th></tr></thead><tbody>
+{% for z in last.tabelle %}<tr><td>{{ z.zeit }}</td><td>{{ z.cpu }} %</td><td>{{ z.cpu_max }} %</td><td>{{ z.ram }} %</td><td>{{ z.temp_max }}{% if z.temp_max != '–' %} °C{% endif %}</td></tr>{% endfor %}
+</tbody></table></details>{% endif %}</div>
 <div class="karte"><h2>Asterisk</h2><table class="werte"><tbody>
 <tr><td>Gestartet</td><td>{{ status.CoreStartupDate }} {{ status.CoreStartupTime }}</td></tr>
 <tr><td>Zuletzt neu geladen</td><td>{{ status.CoreReloadDate }} {{ status.CoreReloadTime }}</td></tr>

@@ -1,0 +1,21 @@
+[Unit]
+Description=Telefonzentrale: Auslastung des MX messen (Prozessor, Arbeitsspeicher, Temperatur)
+
+[Service]
+Type=oneshot
+User=telefonzentrale
+Group=telefonzentrale
+WorkingDirectory=/opt/telefonzentrale
+ExecStart=/usr/bin/python3 -m telefonzentrale.systemlast
+TimeoutStartSec=30
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ReadWritePaths=/var/lib/telefonzentrale
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+MemoryMax=100M
+UMask=0022
