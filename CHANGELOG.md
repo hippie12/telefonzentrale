@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.4.1] – 2026-12-20
+
+### Behoben
+- `kontakte-einrichten google`: Wurde versehentlich die Adresse der Google-Zustimmungsseite statt der Weiterleitungsadresse (`http://127.0.0.1:8765/…`) eingefügt, kam nur „passt nicht“ und das Programm brach ab. Jetzt erklärt es, was gebraucht wird, und lässt es direkt noch einmal versuchen
+
 ## [1.4.0] – 2026-12-20
 
 ### Neu
@@ -75,7 +80,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...v1.2.0

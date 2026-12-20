@@ -66,8 +66,26 @@ try:
         print("\n2. Zugriff auf die Kontakte (nur lesen) erlauben.")
         print("3. Danach zeigt der Browser „Seite nicht erreichbar“ (127.0.0.1) – das ist richtig.")
         print("   Die KOMPLETTE Adresse aus der Adresszeile kopieren und hier einfügen.\n")
-        adresse = input("Adresse: ").strip()
-        refresh = kt.google_code_tauschen(client_id, client_secret, adresse, pruef, zustand)
+        refresh = None
+        for versuch in range(5):
+            adresse = input("Adresse: ").strip()
+            if adresse.startswith("https://accounts.google.com"):
+                print("  Das ist noch die Anmelde-/Zustimmungsseite von Google. Bitte dort erst auf „Weiter“ bzw.")
+                print("  „Zulassen“ klicken (bei „App nicht überprüft“: Erweitert → Weiter zu …). Gebraucht wird die")
+                print("  Adresse danach: sie beginnt mit http://127.0.0.1:8765/ und der Browser zeigt „nicht erreichbar“.")
+                continue
+            if not adresse.startswith("http://127.0.0.1:8765"):
+                print("  Die Adresse muss mit http://127.0.0.1:8765/ beginnen. Bitte die komplette Adresszeile kopieren.")
+                continue
+            try:
+                refresh = kt.google_code_tauschen(client_id, client_secret, adresse, pruef, zustand)
+                break
+            except kt.QuellenFehler as e:
+                print(f"  {e}")
+                if "invalid_grant" in str(e):
+                    sys.exit("  Der Code ist abgelaufen oder schon benutzt – bitte das Programm neu starten.")
+        if not refresh:
+            sys.exit("Abgebrochen – bitte das Programm neu starten.")
         daten = {"client_id": client_id, "client_secret": client_secret, "refresh_token": refresh, "gruppe": gruppe}
         print("Teste …", end=" ", flush=True)
         print(f"{len(kt.google_holen(daten))} Nummern im Label „{gruppe}“ gefunden.")
