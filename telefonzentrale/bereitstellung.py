@@ -106,7 +106,7 @@ def _eintrag(name, wert):
     return f'    <entry name="{name}" overwrite="true">{escape(str(wert))}</entry>'
 
 
-def xml(nr, n, server):
+def xml(nr, n, server, kontakte_url=None):
     """lpconfig-XML für eine Nebenstelle."""
     name = sp.sauberer_name(n.get("name")) or f"Nebenstelle {nr}"
     abschnitte = [
@@ -119,6 +119,9 @@ def xml(nr, n, server):
         ("auth_info_0", [("username", nr), ("userid", nr), ("passwd", n["passwort"]),
                          ("domain", server), ("realm", "")]),
     ]
+    if kontakte_url:
+        # Kontaktliste (vCards) beim Start laden – erscheint in Linphone unter „Kontakte“
+        abschnitte.append(("misc", [("contacts-vcard-list", kontakte_url)]))
     if lv.eingerichtet():
         try:
             k = lv.konfig()
@@ -152,7 +155,17 @@ def antwort(token, ip, weg, server):
     n = sp.laden()["nebenstellen"].get(nr)
     if not n:
         return 404, "Nicht gefunden\n"
-    return 200, xml(nr, n, server)
+    basis = f"https://{server}:8443" if weg == "https" else f"http://{server}:{HTTP_PORT}"
+    return 200, xml(nr, n, server, f"{basis}/bereitstellung/{token}/kontakte.vcf")
+
+
+def kontakte(token, ip, weg, server, quelle):
+    """(status, vCard-Liste) zum Token – Telefonbuch und Nebenstellen."""
+    from . import carddav
+    if nebenstelle_zum_token(token, ip, weg + "-kontakte") is None:
+        return 404, "Nicht gefunden\n"
+    buch, neben = quelle()
+    return 200, "".join(v for v, _ in carddav.karten(buch, neben, server).values())
 
 
 def qr_svg(text):

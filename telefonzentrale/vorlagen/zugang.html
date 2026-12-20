@@ -12,7 +12,7 @@
 <tr><td>Anrufbeantworter (Nummer 80) – Start-PIN</td><td><span class="geheim">{{ n.pin_start }}</span><p class="hilfetext">Gilt, bis sie am Telefon geändert wurde (80 → Taste 0 → 5).</p></td></tr>
 </tbody></table></div>
 <div class="karte" id="bereitstellung"><h2>Linphone automatisch einrichten</h2>
-<p>Mit diesem geheimen Link richtet sich Linphone selbst ein: SIP-Konto mit Passwort{% if ldap_da %} und das Telefonbuch (LDAP){% endif %}. Linphone holt die Einstellungen bei jedem Start neu – ein neues Passwort kommt so automatisch auf alle Geräte.</p>
+<p>Mit diesem geheimen Link richtet sich Linphone selbst ein: SIP-Konto mit Passwort, die <strong>Kontaktliste</strong> (Telefonbuch und Nebenstellen unter „Kontakte“){% if ldap_da %} und die Telefonbuch-Suche (LDAP){% endif %}. Linphone holt die Einstellungen bei jedem Start neu – ein neues Passwort kommt so automatisch auf alle Geräte.</p>
 {% if link %}
 {% if qr %}<p class="qr"><img src="{{ qr }}" alt="QR-Code mit dem Einrichtungslink" width="220" height="220"></p>{% endif %}
 <table class="werte"><tbody>

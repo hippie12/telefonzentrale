@@ -75,7 +75,7 @@ def _gesperrt(ip):
 @app.before_request
 def vorher():
     g.nonce = secrets.token_urlsafe(12)
-    if request.endpoint in ("anmelden", "static", "bereitstellung_abrufen") or request.blueprint == "carddav":
+    if request.endpoint in ("anmelden", "static", "bereitstellung_abrufen", "bereitstellung_kontakte") or request.blueprint == "carddav":
         return
     jetzt = datetime.now().timestamp()
     if not session.get("angemeldet"):
@@ -327,6 +327,13 @@ def zugang(nr):
 def bereitstellung_abrufen(token):
     status, inhalt = bs.antwort(token, request.remote_addr, "https", KONFIG["server_ip"])
     return Response(inhalt, status, mimetype="application/xml" if status == 200 else "text/plain",
+                    headers={"Cache-Control": "no-store"})
+
+
+@app.get("/bereitstellung/<token>/kontakte.vcf")
+def bereitstellung_kontakte(token):
+    status, inhalt = bs.kontakte(token, request.remote_addr, "https", KONFIG["server_ip"], _carddav_quelle)
+    return Response(inhalt, status, mimetype="text/vcard" if status == 200 else "text/plain",
                     headers={"Cache-Control": "no-store"})
 
 

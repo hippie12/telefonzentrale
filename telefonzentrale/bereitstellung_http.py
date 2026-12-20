@@ -23,6 +23,15 @@ def abrufen(token):
                     headers={"Cache-Control": "no-store"})
 
 
+@app.get("/bereitstellung/<token>/kontakte.vcf")
+def kontakte(token):
+    if not bs.stand()["http_erlaubt"]:
+        return Response("Unverschlüsselte Bereitstellung ist ausgeschaltet.\n", 403, mimetype="text/plain")
+    status, inhalt = bs.kontakte(token, request.remote_addr, "http", KONFIG["server_ip"], _carddav_quelle)
+    return Response(inhalt, status, mimetype="text/vcard" if status == 200 else "text/plain",
+                    headers={"Cache-Control": "no-store"})
+
+
 @app.errorhandler(404)
 def nicht_da(_):
     return Response("Nicht gefunden\n", 404, mimetype="text/plain")

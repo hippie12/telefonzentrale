@@ -10,6 +10,12 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.8.0] – 2026-12-20
+
+### Neu
+- Der Linphone-Einrichtungslink liefert jetzt auch die **Kontaktliste**: `[misc] contacts-vcard-list` zeigt auf `/bereitstellung/<link>/kontakte.vcf` (Telefonbuch und Nebenstellen als vCards). Linphone lädt sie beim Start und zeigt sie unter *Kontakte* – ohne CardDAV-Eintrag von Hand
+- Die Kontaktliste kommt über denselben Weg wie die Einrichtung (HTTPS oder, wenn erlaubt, HTTP im Heimnetz) und gilt nur mit gültigem Link
+
 ## [1.7.0] – 2026-12-20
 
 ### Neu
@@ -123,7 +129,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...v1.5.2
