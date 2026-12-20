@@ -75,7 +75,7 @@ def _gesperrt(ip):
 @app.before_request
 def vorher():
     g.nonce = secrets.token_urlsafe(12)
-    if request.endpoint in ("anmelden", "static", "bereitstellung_abrufen"):
+    if request.endpoint in ("anmelden", "static", "bereitstellung_abrufen") or request.blueprint == "carddav":
         return
     jetzt = datetime.now().timestamp()
     if not session.get("angemeldet"):
@@ -947,3 +947,14 @@ def anleitung(seite=None):
 @app.errorhandler(404)
 def nicht_gefunden(_):
     return render_template("fehler.html", meldung="Diese Seite gibt es nicht."), 404
+
+
+def _carddav_quelle():
+    with ami() as a:
+        buch = a.db_familie("telefonbuch")
+    return buch, sp.laden()["nebenstellen"]
+
+
+from . import carddav  # noqa: E402
+
+app.register_blueprint(carddav.blueprint(KONFIG["server_ip"], _carddav_quelle, verschluesselt=True))

@@ -29,6 +29,16 @@
 {% else %}
 <form method="post" action="/nebenstellen/{{ nr }}/bereitstellung">{{ csrf_feld() }}<button name="aktion" value="erzeugen">Einrichtungslink erzeugen</button></form>
 {% endif %}</div>
+<div class="karte" id="carddav"><h2>Kontakte als Adressbuch (CardDAV)</h2>
+<p>Telefonbuch und Nebenstellen als Adressbuch zum Abonnieren – erscheinen in Linphone unter <em>Kontakte</em>, mit DAVx⁵ im Android-Telefonbuch, auch in Thunderbird. Nur lesen; Änderungen immer hier in der Weboberfläche.</p>
+<table class="werte"><tbody>
+<tr><td>Adresse für Linphone</td><td>{% if http_erlaubt %}<code>http://{{ server_ip }}:8080/carddav/telefonbuch/</code>{% else %}<span class="ruhig">erst „Unverschlüsselt im Heimnetz erlauben“ (oben) einschalten – Linphone lehnt das HTTPS-Zertifikat ab</span>{% endif %}</td></tr>
+<tr><td>Adresse für DAVx⁵, Thunderbird</td><td><code>https://{{ server_ip }}:8443/carddav/</code><p class="hilfetext">Das selbst ausgestellte Zertifikat einmal bestätigen.</p></td></tr>
+<tr><td>Benutzername</td><td><span class="geheim">{{ nr }}</span></td></tr>
+<tr><td>Passwort</td><td>das SIP-Passwort oben</td></tr>
+<tr><td>Bereich (Realm)</td><td><code>Telefonanlage</code></td></tr>
+</tbody></table>
+<p class="hilfetext">Linphone: <em>Einstellungen → Kontakte → CardDAV-Adressbuch hinzufügen</em> (Android: <em>Einstellungen → Kontakte → CardDAV</em>), Name z. B. „Telefonanlage“, Adresse, Benutzer, Passwort und Bereich eintragen; „Neue Kontakte hier speichern“ aus lassen. Die Anmeldung läuft per Digest – das Passwort geht auch über HTTP nicht im Klartext durchs Netz.</p></div>
 <div class="karte"><h2>Anleitung für dein Gerät</h2><div class="aktionen">
 <a class="knopf zweit" href="/anleitung/linphone-handy?nr={{ nr }}">Handy (Linphone)</a><a class="knopf zweit" href="/anleitung/linphone-pc?nr={{ nr }}">PC (Linphone)</a>
 <a class="knopf zweit" href="/anleitung/microsip?nr={{ nr }}">Windows (MicroSIP)</a><a class="knopf zweit" href="/anleitung/gnome-calls?nr={{ nr }}">Linux (GNOME Anrufe)</a>

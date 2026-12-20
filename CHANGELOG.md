@@ -10,6 +10,15 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.7.0] – 2026-12-20
+
+### Neu
+- **CardDAV-Adressbuch** (nur lesen) mit Telefonbuch und Nebenstellen unter `/carddav/telefonbuch/` – damit stehen die Einträge in Linphone unter *Kontakte* (statt nur in der LDAP-Suche), mit DAVx⁵ im Android-Telefonbuch, auch in Thunderbird
+- Anmeldung mit Nebenstelle und SIP-Passwort per HTTP-Digest (über HTTPS zusätzlich Basic); Sperre nach Fehlversuchen wie bei der Fernkonfiguration
+- vCard 4.0 mit `TEL` und `IMPP:sip:…`, ETags, `getctag`, `sync-collection`, `addressbook-multiget`/`-query`, `.well-known/carddav`; Schreiben (PUT/DELETE/…) wird abgelehnt
+- Erreichbar über HTTPS (8443) und – wenn „unverschlüsselt im Heimnetz“ erlaubt ist – über Port 8080 für Linphone
+- Angaben auf der Seite *Zugangsdaten*; Test `python3 tests/test_carddav.py`
+
 ## [1.6.0] – 2026-12-20
 
 ### Neu
@@ -114,7 +123,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...v1.5.1

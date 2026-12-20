@@ -10,7 +10,7 @@ Einfache Weboberfläche für eine **Asterisk-22-Telefonanlage** (PJSIP) im Heimn
 - **Farbschemen** (Tag, Nacht, Ozean, Lavendel, Wald, Abendrot, Terminal, Hoher Kontrast) – pro Browser wählbar
 - **System**: Sicherung herunterladen und wiederherstellen (mit Prüfung und Zusammenfassung vor dem Einspielen), Telefonanlage und Weboberfläche neu starten
 - **Anrufbeantworter**: Nachrichten anhören/herunterladen/löschen, Begrüßung vorlesen lassen
-- **Telefonbuch** (Namen für Anrufer von außen) mit **Abgleich zur FRITZ!Box in beide Richtungen** (`sudo fritzbox-telefonbuch-einrichten`), optional **Google Kontakte und Outlook.com** als nur lesende Quelle mit Vorschlägen zur Freigabe (`sudo kontakte-einrichten google|microsoft`) und **Verlauf** jeder Änderung mit Wiederherstellen; **LDAP-Verzeichnis** für Telefone (Linphone, OpenScape, Yealink, Snom), nur lesend und nur im Heimnetz (`sudo ldap-einrichten`); **Linphone-Fernkonfiguration** per geheimem Link/QR-Code je Nebenstelle, **Sperrliste**, **Anrufliste** mit Filter
+- **Telefonbuch** (Namen für Anrufer von außen) mit **Abgleich zur FRITZ!Box in beide Richtungen** (`sudo fritzbox-telefonbuch-einrichten`), optional **Google Kontakte und Outlook.com** als nur lesende Quelle mit Vorschlägen zur Freigabe (`sudo kontakte-einrichten google|microsoft`) und **Verlauf** jeder Änderung mit Wiederherstellen; **LDAP-Verzeichnis** für Telefone (Linphone, OpenScape, Yealink, Snom), nur lesend und nur im Heimnetz (`sudo ldap-einrichten`); **Linphone-Fernkonfiguration** per geheimem Link/QR-Code je Nebenstelle; **CardDAV-Adressbuch** (nur lesen) für Linphone-Kontakte, DAVx⁵ und Thunderbird, **Sperrliste**, **Anrufliste** mit Filter
 - **Kennzahlen wie bei der OpenScape Business**: `*97/#97` Anrufschutz, `*11/*12/*13`+Ziel / `#1` Umleitung (alle/extern/intern), `*44/#44` Nachtschaltung, `*57` / `*59`+Nr Übernahme, `*66/#66` Telefonsperre, `#0` Dienste zurücksetzen
 - Wählsperren nach draußen (0900, 0137, Ausland …), Notrufe immer erlaubt
 - Meldung verpasster Anrufe an Home Assistant (Webhook)
@@ -52,6 +52,7 @@ Die Netzadressen (192.168.178.x) sind die meiner Installation und müssen ggf. a
 python3 tests/test_fritz_telefonbuch.py   # Telefonbuch-Abgleich mit simulierter FRITZ!Box
 python3 tests/test_kontakte.py            # Google/Outlook.com, Vorschläge, Verlauf (ohne Netz)
 python3 tests/test_ldap_verzeichnis.py    # Spiegeln ins LDAP-Verzeichnis (simuliert)
+python3 tests/test_carddav.py             # CardDAV-Adressbuch mit Digest-Anmeldung
 ```
 
 ## Versionen

@@ -1,14 +1,17 @@
-"""Unverschlüsselte Fernkonfiguration im Heimnetz (Port 8080).
+"""Unverschlüsselte Fernkonfiguration und CardDAV im Heimnetz (Port 8080).
 
-Eigener, winziger Dienst: kennt nur /bereitstellung/<token> und antwortet nur,
+Eigener, winziger Dienst: kennt nur /bereitstellung/<token> und /carddav/ und antwortet nur,
 wenn „unverschlüsselt erlauben“ in der Weboberfläche eingeschaltet ist.
 """
 from flask import Flask, Response, request
 
 from . import bereitstellung as bs
-from .app import KONFIG
+from . import carddav
+from .app import KONFIG, _carddav_quelle
 
 app = Flask(__name__)
+app.register_blueprint(carddav.blueprint(KONFIG["server_ip"], _carddav_quelle,
+                                         erlaubt=lambda: bs.stand()["http_erlaubt"], verschluesselt=False))
 
 
 @app.get("/bereitstellung/<token>")
