@@ -10,6 +10,13 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.2.0] – 2026-12-20
+
+### Neu
+- System → Darstellung: **Farbschemen** wählbar – Automatisch (folgt dem Gerät), Tag, Nacht, Ozean, Lavendel, Wald, Abendrot, Terminal (Retro, Schreibmaschinenschrift) und Hoher Kontrast
+- Die Auswahl gilt pro Browser (Cookie), jedes Gerät kann ein eigenes Schema haben; Vorschau jedes Schemas in seinen echten Farben
+- Alle Schemen erfüllen die Kontrastvorgaben der WCAG (Text mindestens 7:1, Links, Knöpfe und Hinweise mindestens 4,5:1)
+
 ## [1.1.0] – 2026-12-20
 
 ### Neu
@@ -41,6 +48,7 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/hippie12/telefonzentrale/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hippie12/telefonzentrale/releases/tag/v1.0.0

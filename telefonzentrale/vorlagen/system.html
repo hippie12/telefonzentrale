@@ -12,6 +12,11 @@
 <tr><td>Update-Prüfung (montags)</td><td>{% for z in update %}{{ z }}<br>{% else %}<span class="ruhig">noch nicht gelaufen</span>{% endfor %}</td></tr>
 </tbody></table>
 <form method="post" action="/system/neu-laden">{{ csrf_feld() }}<button class="zweit">Konfiguration neu erzeugen und laden</button></form></div>
+<div class="karte" id="darstellung"><h2>Darstellung</h2>
+<form method="post" action="/darstellung">{{ csrf_feld() }}
+<fieldset class="schemen"><legend class="hilfetext">Farbschema für diesen Browser – jedes Gerät kann ein eigenes haben.</legend>
+{% for k, (name, text) in farbschemen.items() %}<label><input type="radio" name="farbschema" value="{{ k }}" {{ 'checked' if k == gewaehlt }}><span class="muster" data-schema="{{ k }}"><b>{{ name }}</b><i><em></em><em></em><em></em>{{ text }}</i></span></label>
+{% endfor %}</fieldset><button>Übernehmen</button></form></div>
 <div class="karte"><h2>Neu starten</h2>
 <p class="aktionen"><a class="knopf" href="/system/neustart/asterisk-sanft">Telefonanlage neu starten (wenn frei)</a>
 <a class="knopf zweit" href="/system/neustart/asterisk-sofort">Telefonanlage sofort neu starten</a>

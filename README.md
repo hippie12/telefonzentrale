@@ -7,6 +7,7 @@ Einfache Weboberfläche für eine **Asterisk-22-Telefonanlage** (PJSIP) im Heimn
 - **Nebenstellen** anlegen, ändern, löschen – Passwort und Anrufbeantworter-PIN werden zufällig erzeugt, Zugangsdaten zum Einrichten werden angezeigt
 - **Anrufverteilung** für Anrufe von außen: wer klingelt, wie lange, danach Anrufbeantworter oder Sprachmenü; **Zeitplan** und **Nachtschaltung**
 - **Sprachmenü** (Tasten 0–9) und **Ansagen** mit wählbarer Sprachausgabe: Pico, [Piper](https://github.com/OHF-Voice/piper1-gpl) oder Coqui XTTS (läuft im Hintergrund)
+- **Farbschemen** (Tag, Nacht, Ozean, Lavendel, Wald, Abendrot, Terminal, Hoher Kontrast) – pro Browser wählbar
 - **System**: Sicherung herunterladen und wiederherstellen (mit Prüfung und Zusammenfassung vor dem Einspielen), Telefonanlage und Weboberfläche neu starten
 - **Anrufbeantworter**: Nachrichten anhören/herunterladen/löschen, Begrüßung vorlesen lassen
 - **Telefonbuch** (Namen für Anrufer von außen), **Sperrliste**, **Anrufliste** mit Filter

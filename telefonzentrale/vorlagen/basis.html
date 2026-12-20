@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de"{% if farbschema %} data-schema="{{ farbschema }}"{% endif %}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block titel %}{% endblock %} · Telefonzentrale</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}"></head>

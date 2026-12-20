@@ -587,6 +587,7 @@ def system():
             if m:
                 sicherheit.append({"zeit": m.group(1), "art": m.group(2), "konto": m.group(3), "von": m.group(4)})
     return render_template("system.html", einst=einst, status=status, regs=regs, version=__version__,
+                           farbschemen=FARBSCHEMEN, gewaehlt=request.cookies.get("farbschema", "auto"),
                            update=_letzte_zeilen(sp.PFADE["updatelog"], 5), sicherheit=sicherheit[-30:][::-1])
 
 
@@ -596,6 +597,37 @@ def system_neu_laden():
     d = sp.laden()
     uebernehmen(d, "Konfiguration neu erzeugt und Asterisk neu geladen.")
     return redirect(url_for("system"))
+
+
+FARBSCHEMEN = {
+    "auto": ("Automatisch", "folgt Hell/Dunkel des Geräts"),
+    "tag": ("Tag", "hell, klassisch"),
+    "nacht": ("Nacht", "dunkel, klassisch"),
+    "ozean": ("Ozean", "hell, Petrol"),
+    "lavendel": ("Lavendel", "hell, Violett"),
+    "wald": ("Wald", "dunkel, Grün"),
+    "abendrot": ("Abendrot", "dunkel, Orange"),
+    "terminal": ("Terminal", "Retro, grün auf schwarz"),
+    "kontrast": ("Hoher Kontrast", "besonders gut lesbar"),
+}
+
+
+@app.context_processor
+def _farbschema():
+    s = request.cookies.get("farbschema", "auto")
+    return {"farbschema": s if s in FARBSCHEMEN and s != "auto" else None}
+
+
+@app.post("/darstellung")
+def darstellung():
+    # Gilt pro Browser (Cookie); Anmeldung und CSRF-Token prüft vorher() wie überall
+    s = request.form.get("farbschema", "auto")
+    if s not in FARBSCHEMEN:
+        abort(400)
+    antwort = redirect(url_for("system") + "#darstellung")
+    antwort.set_cookie("farbschema", s, max_age=400 * 86400, secure=True, httponly=True, samesite="Strict", path="/")
+    flash(f"Farbschema „{FARBSCHEMEN[s][0]}“ ist eingestellt (gilt für diesen Browser).")
+    return antwort
 
 
 @app.get("/system/sicherung")
