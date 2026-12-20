@@ -10,7 +10,7 @@ Einfache Weboberfläche für eine **Asterisk-22-Telefonanlage** (PJSIP) im Heimn
 - **Farbschemen** (Tag, Nacht, Ozean, Lavendel, Wald, Abendrot, Terminal, Hoher Kontrast) – pro Browser wählbar
 - **System**: Sicherung herunterladen und wiederherstellen (mit Prüfung und Zusammenfassung vor dem Einspielen), Telefonanlage und Weboberfläche neu starten
 - **Anrufbeantworter**: Nachrichten anhören/herunterladen/löschen, Begrüßung vorlesen lassen
-- **Telefonbuch** (Namen für Anrufer von außen), **Sperrliste**, **Anrufliste** mit Filter
+- **Telefonbuch** (Namen für Anrufer von außen) mit **Abgleich zur FRITZ!Box in beide Richtungen** (`sudo fritzbox-telefonbuch-einrichten`), **Sperrliste**, **Anrufliste** mit Filter
 - **Kennzahlen wie bei der OpenScape Business**: `*97/#97` Anrufschutz, `*11/*12/*13`+Ziel / `#1` Umleitung (alle/extern/intern), `*44/#44` Nachtschaltung, `*57` / `*59`+Nr Übernahme, `*66/#66` Telefonsperre, `#0` Dienste zurücksetzen
 - Wählsperren nach draußen (0900, 0137, Ausland …), Notrufe immer erlaubt
 - Meldung verpasster Anrufe an Home Assistant (Webhook)
@@ -45,6 +45,12 @@ Optional Sprachausgabe: Piper in `/opt/tts/piper` (venv, `pip install piper-tts`
 - Passwörter, Schlüssel und Daten der Anlage gehören nicht ins Repository (siehe `.gitignore`)
 
 Die Netzadressen (192.168.178.x) sind die meiner Installation und müssen ggf. angepasst werden (`TZ_SERVER`, `installieren.sh`, `extensions.conf`).
+
+## Tests
+
+```sh
+python3 tests/test_fritz_telefonbuch.py   # Telefonbuch-Abgleich mit simulierter FRITZ!Box
+```
 
 ## Versionen
 

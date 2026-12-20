@@ -1,0 +1,10 @@
+[Unit]
+Description=Telefonzentrale: Telefonbuch alle 2 Minuten mit der FRITZ!Box abgleichen
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

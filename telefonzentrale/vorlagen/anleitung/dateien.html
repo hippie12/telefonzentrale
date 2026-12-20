@@ -32,7 +32,11 @@
 <tr><td><code>/var/lib/telefonzentrale/daten.json</code> 🔒</td><td><strong>Alle Einstellungen der Weboberfläche</strong> – Nebenstellen, Verteilung, Zeitplan, Sprachmenü, Ansagetexte, Stimmen. Daraus entstehen die Dateien in <code>/etc/asterisk/web/</code>. Das Wichtigste fürs Backup.</td></tr>
 <tr><td><code>/etc/telefonzentrale/admin.hash</code> 🔒</td><td>Admin-Passwort (nur als Prüfsumme). Neu setzen: <code>sudo telefonzentrale-passwort</code></td></tr>
 <tr><td><code>/etc/telefonzentrale/ami.conf</code> 🔒</td><td>Zugang der Weboberfläche zu Asterisk</td></tr>
+<tr><td><code>/etc/telefonzentrale/fritzbox-telefonbuch.conf</code> 🔒</td><td>Zugang zur FRITZ!Box für den Telefonbuch-Abgleich. Einrichten/ändern: <code>sudo fritzbox-telefonbuch-einrichten</code></td></tr>
 <tr><td><code>/etc/telefonzentrale/tls/</code> 🔒</td><td>HTTPS-Zertifikat und Schlüssel (selbst ausgestellt)</td></tr>
+<tr><td><code>/var/lib/telefonzentrale/fritz-telefonbuch-*.json</code>, <code>…-kopie.xml</code> 🔒</td><td>Telefonbuch-Abgleich: Stand nach dem letzten Abgleich, Status, Kopie des FRITZ!Box-Telefonbuchs (vor jedem Lauf und vor dem ersten Abgleich)</td></tr>
+<tr><td><code>/var/lib/telefonzentrale/sicherungen/</code> 🔒</td><td>automatische Sicherungen vor dem Wiederherstellen (die letzten 10)</td></tr>
+<tr><td><code>telefonzentrale-telefonbuch.timer</code></td><td>gleicht das Telefonbuch alle 2 Minuten ab: <code>systemctl list-timers</code>, Protokoll: <code>journalctl -u telefonzentrale-telefonbuch</code></td></tr>
 <tr><td><code>/etc/systemd/system/telefonzentrale.service</code></td><td>Dienst: <code>sudo systemctl restart telefonzentrale</code></td></tr>
 <tr><td><code>/usr/local/sbin/telefonzentrale-passwort</code></td><td>Werkzeug zum Setzen des Admin-Passworts</td></tr>
 </tbody></table>

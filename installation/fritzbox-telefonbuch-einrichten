@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Telefonbuch-Abgleich mit der FRITZ!Box einrichten.
+
+Fragt Benutzer und Kennwort eines FRITZ!Box-Benutzers ab (das Kennwort wird
+nicht angezeigt), prüft den Zugang, lässt das Telefonbuch auswählen und
+speichert alles in /etc/telefonzentrale/fritzbox-telefonbuch.conf
+(nur root und die Telefonzentrale dürfen sie lesen). Danach erster Abgleich.
+"""
+import getpass
+import grp
+import os
+import re
+import subprocess
+import sys
+
+if os.geteuid() != 0:
+    os.execvp("sudo", ["sudo", sys.argv[0]] + sys.argv[1:])
+
+sys.path.insert(0, "/opt/telefonzentrale")
+from telefonzentrale import fritz_telefonbuch as ft  # noqa: E402
+
+print("Telefonbuch-Abgleich mit der FRITZ!Box einrichten\n")
+print("Dafür braucht es einen FRITZ!Box-Benutzer (System → FRITZ!Box-Benutzer) mit dem Recht")
+print("„FRITZ!Box Einstellungen“. Unter Heimnetz → Netzwerk → Netzwerkeinstellungen muss")
+print("„Zugriff für Anwendungen zulassen“ eingeschaltet sein.\n")
+host = input("Adresse der FRITZ!Box [192.168.178.1]: ").strip() or "192.168.178.1"
+if not re.fullmatch(r"[A-Za-z0-9.\-]+", host):
+    sys.exit("Ungültige Adresse.")
+benutzer = input("FRITZ!Box-Benutzername: ").strip()
+if not re.fullmatch(r"[A-Za-z0-9._@\-]+", benutzer):
+    sys.exit("Benutzername bitte nur aus Buchstaben, Ziffern und . _ @ -")
+passwort = getpass.getpass("Kennwort (wird nicht angezeigt): ")
+if not passwort or any(c in passwort for c in "\r\n"):
+    sys.exit("Kein gültiges Kennwort eingegeben.")
+
+print("\nVerbinde …")
+try:
+    buecher = ft.Fritz(host, benutzer, passwort).telefonbuecher()
+except ft.FritzFehler as e:
+    sys.exit(f"Fehler: {e}")
+if not buecher:
+    sys.exit("Auf der FRITZ!Box wurde kein Telefonbuch gefunden.")
+print("Telefonbücher auf der FRITZ!Box:")
+for i, name in buecher.items():
+    print(f"  {i}: {name}")
+wahl = input(f"Welches soll abgeglichen werden? [{next(iter(buecher))}]: ").strip() or next(iter(buecher))
+if wahl not in buecher:
+    sys.exit("Unbekannte Auswahl.")
+
+alt = os.umask(0o027)
+with open(ft.KONFIG + ".neu", "w", encoding="utf-8") as f:
+    f.write("; Telefonbuch-Abgleich mit der FRITZ!Box – erzeugt von fritzbox-telefonbuch-einrichten\n")
+    f.write(f"host={host}\nbenutzer={benutzer}\npasswort={passwort}\ntelefonbuch={wahl}\n")
+os.umask(alt)
+os.chown(ft.KONFIG + ".neu", 0, grp.getgrnam("telefonzentrale").gr_gid)
+os.chmod(ft.KONFIG + ".neu", 0o640)
+os.replace(ft.KONFIG + ".neu", ft.KONFIG)
+print(f"\nGespeichert. Abgeglichen wird das Telefonbuch „{buecher[wahl]}“.")
+print("Erster Abgleich: führt beide Telefonbücher zusammen, löscht nichts …")
+r = subprocess.run(["systemctl", "start", "telefonzentrale-telefonbuch.service"])
+st = ft.status()
+print(("OK: " if st.get("ok") else "Problem: ") + st.get("meldung", "?"))
+e = st.get("ergebnis") or {}
+if e:
+    print(f"  in die Anlage übernommen: {e.get('neu_anlage', 0)}, auf die FRITZ!Box übertragen: {e.get('neu_fritz', 0)}, "
+          f"Einträge gesamt: {e.get('eintraege', 0)}, Namenskonflikte: {len(e.get('konflikte', []))}")
+subprocess.run(["systemctl", "enable", "--now", "telefonzentrale-telefonbuch.timer"], check=False)
+print("Ab jetzt wird alle 2 Minuten abgeglichen – und sofort, wenn das Telefonbuch in der Weboberfläche geändert wird.")

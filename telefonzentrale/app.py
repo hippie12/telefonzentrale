@@ -7,6 +7,8 @@ import os
 import re
 import secrets
 import signal
+import sys
+import subprocess
 import threading
 import time
 from datetime import datetime, timedelta
@@ -15,6 +17,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 from werkzeug.security import check_password_hash
 
 from . import __version__
+from . import fritz_telefonbuch as ft
 from . import speicher as sp
 from .ami import Ami, AmiFehler
 
@@ -411,6 +414,23 @@ def sprachmenue():
 # ---------------------------------------------------------------------
 # Telefonbuch und Sperrliste (in der Asterisk-Datenbank)
 # ---------------------------------------------------------------------
+@app.template_filter("zeitpunkt")
+def _zeitpunkt(sekunden):
+    try:
+        return datetime.fromtimestamp(float(sekunden)).strftime("%d.%m.%Y %H:%M:%S")
+    except (TypeError, ValueError, OSError):
+        return "–"
+
+
+def _abgleich_anstossen():
+    """Telefonbuch-Abgleich mit der FRITZ!Box im Hintergrund starten (falls eingerichtet)."""
+    if not ft.eingerichtet():
+        return
+    subprocess.Popen([sys.executable, "-m", "telefonzentrale.fritz_telefonbuch"],
+                     cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def _db_liste(familie, vorlage, titel):
     @fehler_anzeigen
     def ansicht():
@@ -424,16 +444,40 @@ def _db_liste(familie, vorlage, titel):
                     name = sp.sauberer_name(request.form.get("name")) or ("gesperrt" if familie == "sperre" else "")
                     if not name:
                         raise sp.Eingabefehler("Bitte einen Namen eingeben.")
+                    if len(re.sub(r"\D", "", nummer)) < 3:
+                        raise sp.Eingabefehler("Bitte eine gültige Telefonnummer eingeben.")
                     a.db_setzen(familie, nummer, name)
                     flash(f"{titel}: {nummer} gespeichert.")
+            if familie == "telefonbuch":
+                _abgleich_anstossen()
             return redirect(request.path)
         with ami() as a:
             eintraege = sorted(a.db_familie(familie).items(), key=lambda x: x[1].lower())
-        return render_template(vorlage, eintraege=eintraege)
+        extra = {"abgleich": ft.status(), "abgleich_eingerichtet": ft.eingerichtet()} if familie == "telefonbuch" else {}
+        return render_template(vorlage, eintraege=eintraege, **extra)
     return ansicht
 
 
 app.add_url_rule("/telefonbuch", "telefonbuch", _db_liste("telefonbuch", "telefonbuch.html", "Telefonbuch"), methods=["GET", "POST"])
+
+
+@app.route("/telefonbuch/abgleich", methods=["GET", "POST"])
+@fehler_anzeigen
+def telefonbuch_abgleich():
+    erlauben = request.args.get("loeschen") == "erlauben"
+    if request.method == "GET":
+        if not erlauben:
+            return redirect(url_for("telefonbuch"))
+        return render_template("bestaetigen.html", titel="Abgleich mit Löschungen erlauben?",
+                               text=ft.status().get("meldung", "") + " Gelöschte Einträge kommen nicht von selbst zurück. "
+                                    "Eine Kopie des FRITZ!Box-Telefonbuchs liegt auf dem MX.",
+                               knopf="Abgleichen und Löschungen erlauben",
+                               ziel=url_for("telefonbuch_abgleich", loeschen="erlauben"), zurueck=url_for("telefonbuch"))
+    st = ft.laufen(loeschen_erlauben=erlauben)
+    flash(st["meldung"])
+    return redirect(url_for("telefonbuch"))
+
+
 app.add_url_rule("/sperrliste", "sperrliste", _db_liste("sperre", "sperrliste.html", "Sperrliste"), methods=["GET", "POST"])
 
 

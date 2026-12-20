@@ -78,6 +78,9 @@ chown root:telefonzentrale /etc/telefonzentrale/tls/*.pem; chmod 640 /etc/telefo
 
 echo "== Dienste"
 install -m 644 "$Q/installation/telefonzentrale.service" /etc/systemd/system/telefonzentrale.service
+install -m 755 "$Q/installation/fritzbox-telefonbuch-einrichten" /usr/local/sbin/fritzbox-telefonbuch-einrichten
+install -m 644 "$Q/installation/telefonzentrale-telefonbuch.service" "$Q/installation/telefonzentrale-telefonbuch.timer" /etc/systemd/system/
+systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer >/dev/null 2>&1 || true
 systemctl daemon-reload
 systemctl restart asterisk
 sleep 6

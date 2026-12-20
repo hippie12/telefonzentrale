@@ -10,6 +10,20 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.3.0] – 2026-12-20
+
+### Neu
+- **Telefonbuch-Abgleich mit der FRITZ!Box in beide Richtungen** (TR-064): neue, umbenannte und gelöschte Einträge werden jeweils auf die andere Seite übertragen – sofort nach einer Änderung in der Weboberfläche und alle 2 Minuten automatisch
+- Drei-Wege-Abgleich mit dem Stand des letzten Laufs; der erste Abgleich führt nur zusammen und löscht nichts; bei Namenskonflikten gewinnt die FRITZ!Box (wird angezeigt)
+- Löschschutz: Bei auffällig vielen Löschungen oder leerem FRITZ!Box-Telefonbuch hält der Abgleich an und fragt nach
+- Kopie des FRITZ!Box-Telefonbuchs vor jedem Lauf und vor dem ersten Abgleich
+- Einrichtung auf dem MX mit `sudo fritzbox-telefonbuch-einrichten` (Kennwort wird nur dort eingegeben)
+- Telefonbuch-Seite: Status des Abgleichs, „Jetzt abgleichen“
+- Test für den Abgleich: `python3 tests/test_fritz_telefonbuch.py`
+
+### Geändert
+- Telefonbuch und Sperrliste: Nummern mit weniger als 3 Ziffern werden abgewiesen
+
 ## [1.2.0] – 2026-12-20
 
 ### Neu
@@ -48,7 +62,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/hippie12/telefonzentrale/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hippie12/telefonzentrale/releases/tag/v1.0.0

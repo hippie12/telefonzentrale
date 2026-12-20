@@ -2,6 +2,18 @@
 {% block titel %}Telefonbuch{% endblock %}
 {% block inhalt %}
 <h1>Telefonbuch</h1><p class="unter">Ruft eine dieser Nummern an, zeigen die Telefone den Namen an. Er erscheint auch in der Anrufliste und bei den verpassten Anrufen in Home Assistant.</p>
+<div class="karte"><h2>Abgleich mit der FRITZ!Box</h2>
+{% if not abgleich_eingerichtet %}<p>Noch nicht eingerichtet. Auf dem MX einmal <code>sudo fritzbox-telefonbuch-einrichten</code> ausführen – danach wird das Telefonbuch in beide Richtungen abgeglichen.</p>
+{% else %}<table class="werte"><tbody>
+<tr><td>Zuletzt</td><td>{% if abgleich.zeit %}{{ abgleich.zeit | zeitpunkt }}{% else %}<span class="ruhig">noch nicht</span>{% endif %}
+{% if abgleich.zeit %} – <span class="{{ 'gruen' if abgleich.ok else 'rot' }}">{{ abgleich.meldung }}</span>{% endif %}</td></tr>
+{% if abgleich.ergebnis %}{% set e = abgleich.ergebnis %}<tr><td>Letzter Lauf</td><td>{{ e.eintraege }} Einträge · Anlage: +{{ e.neu_anlage }} ~{{ e.geaendert_anlage }} −{{ e.geloescht_anlage }} · FRITZ!Box: +{{ e.neu_fritz }} ~{{ e.geaendert_fritz }} −{{ e.geloescht_fritz }}</td></tr>
+{% if e.konflikte %}<tr><td>Hinweise</td><td>{% for k in e.konflikte %}{{ k }}<br>{% endfor %}</td></tr>{% endif %}{% endif %}
+{% if abgleich.letzte_aenderung %}<tr><td>Letzte Änderung</td><td>{{ abgleich.letzte_aenderung | zeitpunkt }}</td></tr>{% endif %}
+</tbody></table>
+<form method="post" action="/telefonbuch/abgleich" class="aktionen">{{ csrf_feld() }}<button class="zweit">Jetzt abgleichen</button>
+{% if abgleich.angehalten %}<a class="knopf" href="/telefonbuch/abgleich?loeschen=erlauben">Löschungen erlauben …</a>{% endif %}</form>
+<p class="hilfetext">Neue, geänderte und gelöschte Einträge werden in beide Richtungen übertragen – sofort nach einer Änderung hier, Änderungen auf der FRITZ!Box spätestens nach 2 Minuten. Bei auffällig vielen Löschungen hält der Abgleich zur Sicherheit an. Interne FRITZ!Box-Nummern (**…) werden nicht übernommen.</p>{% endif %}</div>
 <div class="karte"><form method="post" class="zeile">{{ csrf_feld() }}<input type="hidden" name="aktion" value="speichern">
 <label class="inline">Name <input type="text" name="name" maxlength="40" required></label><label class="inline">Nummer <input type="text" name="nummer" maxlength="25" placeholder="0170… oder +49…" required></label><button>Hinzufügen</button></form></div>
 <div class="karte"><table><thead><tr><th>Name</th><th>Nummer</th><th></th></tr></thead><tbody>
