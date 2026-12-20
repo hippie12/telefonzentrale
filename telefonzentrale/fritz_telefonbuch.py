@@ -130,8 +130,13 @@ class Fritz:
         return ET.fromstring(roh)
 
     def kontakt_speichern(self, buch_id, kontakt):
-        return self.aktion("SetPhonebookEntryUID", NewPhonebookID=buch_id,
-                           NewPhonebookEntryData=ET.tostring(kontakt, encoding="unicode"))
+        # Ohne XML-Kopf liest die FRITZ!Box den Eintrag als Windows-1252 („ü“ → „Ã¼“) UND übersieht
+        # <uniqueid> – sie legt dann einen neuen Kontakt an, statt den vorhandenen zu ändern.
+        # (Am 20.12.2026 an FRITZ!OS 7.62 nachgeprüft.) Darum immer mit Kopf; Nicht-ASCII zusätzlich
+        # als Zeichenreferenz, damit unterwegs kein Zeichensatz eine Rolle spielt.
+        daten = ('<?xml version="1.0" encoding="utf-8"?>'
+                 + ET.tostring(kontakt, encoding="unicode").encode("ascii", "xmlcharrefreplace").decode("ascii"))
+        return self.aktion("SetPhonebookEntryUID", NewPhonebookID=buch_id, NewPhonebookEntryData=daten)
 
     def kontakt_loeschen(self, buch_id, uid):
         return self.aktion("DeletePhonebookEntryUID", NewPhonebookID=buch_id, NewPhonebookEntryUniqueID=uid)
@@ -149,8 +154,33 @@ def nummer_aus_fritz(text):
     return n if len(re.sub(r"\D", "", n)) >= 3 else ""
 
 
+MOJIBAKE = re.compile("[ÃÂ][\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]")
+
+
+def mojibake_heilen(text):
+    """„Ã¼“ → „ü“ (auch mehrfach verstümmelt), sonst unverändert."""
+    t = text or ""
+    for _ in range(4):
+        if not MOJIBAKE.search(t):
+            break
+        for zs in ("cp1252", "latin-1"):
+            try:
+                t = t.encode(zs).decode("utf-8")
+                break
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                continue
+        else:
+            break
+    return t
+
+
+def verstuemmelt(text):
+    """Sieht nach kaputten Umlauten aus (auch, wenn Teile schon fehlen: „Ã“ mitten im Namen)."""
+    return bool(re.search("[ÃÂ]", text or ""))
+
+
 def name_aus_fritz(text, nummer):
-    return sp.sauberer_name(text or "") or nummer
+    return sp.sauberer_name(mojibake_heilen(text or "")) or nummer
 
 
 def neuer_kontakt(name, nummer):
@@ -302,6 +332,22 @@ def _abgleichen(fritz, ami, buch, loeschen_erlauben):
             else:
                 _nummern_neu_zaehlen(kt)
                 geaendert.add(uid)
+    # Verstümmelte Umlaute auf der FRITZ!Box (alte Schreibfehler) richtig neu schreiben
+    reparatur_fritz = 0
+    for uid, kt in kontakte.items():
+        el = kt.find("person/realName")
+        roh = el.text if el is not None else ""
+        if uid in geloescht or not verstuemmelt(roh):
+            continue
+        heil = mojibake_heilen(roh)
+        if verstuemmelt(heil):          # Teile verloren: Namen der Anlage nehmen, falls eindeutig gut
+            nrn = [nummer_aus_fritz(n.text) for n in kt.findall("telephony/number")]
+            gute = {neu_S.get(nr) for nr in nrn if nr and neu_S.get(nr) and not verstuemmelt(neu_S.get(nr))}
+            heil = gute.pop() if len(gute) == 1 else None
+        if heil and heil != roh:
+            el.text = heil
+            geaendert.add(uid)
+            reparatur_fritz += 1
     neue = []
     for nr, name in plan["fritz_neu"].items():
         uid = namen_uid.get(name)
@@ -340,6 +386,7 @@ def _abgleichen(fritz, ami, buch, loeschen_erlauben):
         "eintraege": len(neu_S),
         "erstes": erstes,
         "konflikte": konflikte[:50],
+        "umlaute_repariert_fritz": reparatur_fritz,
     }
 
 
@@ -368,7 +415,55 @@ def laufen(loeschen_erlauben=False):
         return st
 
 
+def umlaute_reparieren():
+    """Einmalig: verstümmelte Umlaute im Telefonbuch aus Google bzw. dem Verlauf wiederherstellen
+    und anschließend auf die FRITZ!Box schreiben. Rückgabe: (repariert, offen)."""
+    with open(SPERRE, "w") as sperre:
+        fcntl.flock(sperre, fcntl.LOCK_EX)
+        quellen = {}
+        for q in kontaktquellen.QUELLEN:
+            quellen.update(kontaktquellen.stand(q).get("eintraege", {}))
+        k = konfig()
+        fritz = Fritz(k["host"], k["benutzer"], k["passwort"]) if eingerichtet() else None
+        F = {}
+        if fritz:
+            for kt in fritz.telefonbuch_xml(k["telefonbuch"]).iter("contact"):
+                for n in kt.findall("telephony/number"):
+                    nr = nummer_aus_fritz(n.text)
+                    if nr:
+                        F[nr] = sp.sauberer_name(kt.findtext("person/realName") or "") or nr
+        repariert, offen = 0, 0
+        with Ami(AMI_GEHEIMNIS) as ami:
+            L = ami.db_familie("telefonbuch")
+            zustand = _json_lesen(STAND, None)
+            for nr, name in L.items():
+                if not verstuemmelt(name):
+                    continue
+                gut = quellen.get(nr) if quellen.get(nr) and not verstuemmelt(quellen.get(nr)) else None
+                if not gut:
+                    gut = next((e["neu"] for e in kontaktquellen.verlauf(nr, 5000)
+                                if e["neu"] and not verstuemmelt(e["neu"])), None)
+                if not gut:
+                    heil = mojibake_heilen(name)
+                    gut = heil if not verstuemmelt(heil) else None
+                if not gut:
+                    offen += 1
+                    continue
+                kontaktquellen.telefonbuch_setzen(ami, nr, gut, "Reparatur: Umlaute", alt=name)
+                # Stand = FRITZ-Fassung → der nächste Abgleich sieht „nur in der Anlage geändert“
+                # und schreibt den richtigen Namen auf die FRITZ!Box
+                if zustand and nr in F:
+                    zustand.setdefault("eintraege", {})[nr] = F[nr]
+                repariert += 1
+            if zustand:
+                _json_schreiben(STAND, zustand)
+    return repariert, offen
+
+
 if __name__ == "__main__":
+    if "--umlaute-reparieren" in sys.argv:
+        r, o = umlaute_reparieren()
+        print(f"Umlaute repariert: {r}, nicht automatisch lösbar: {o}")
     st = laufen("--loeschen-erlauben" in sys.argv)
     e = st.get("ergebnis", {})
     print(st["meldung"], {k: v for k, v in e.items() if isinstance(v, (int, bool))})

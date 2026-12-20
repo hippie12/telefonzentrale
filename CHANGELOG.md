@@ -10,6 +10,13 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.8.1] – 2026-12-20
+
+### Behoben
+- **Umlaute auf der FRITZ!Box**: Kontakte wurden ohne XML-Kopf an `SetPhonebookEntryUID` geschickt. Die FRITZ!Box las sie dann als Windows-1252 („ü“ → „Ã¼“) und übersah zusätzlich `<uniqueid>` – jede Umbenennung legte einen neuen, verstümmelten Kontakt an. Jetzt immer mit `<?xml … encoding="utf-8"?>`, Nicht-ASCII zusätzlich als Zeichenreferenz (an FRITZ!OS 7.62 nachgeprüft)
+- Verstümmelte Namen aus der FRITZ!Box werden beim Einlesen repariert (auch doppelt verstümmelte), und der Abgleich schreibt sie richtig auf die FRITZ!Box zurück
+- Neu: `python3 -m telefonzentrale.fritz_telefonbuch --umlaute-reparieren` stellt verstümmelte Namen im Telefonbuch der Anlage aus Google/Outlook bzw. dem Verlauf wieder her
+
 ## [1.8.0] – 2026-12-20
 
 ### Neu
@@ -129,7 +136,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...v1.6.0
