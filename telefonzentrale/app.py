@@ -18,6 +18,7 @@ from werkzeug.security import check_password_hash
 
 from . import __version__
 from . import fritz_telefonbuch as ft
+from . import kontakte as kt
 from . import speicher as sp
 from .ami import Ami, AmiFehler
 
@@ -437,7 +438,11 @@ def _db_liste(familie, vorlage, titel):
         if request.method == "POST":
             with ami() as a:
                 if request.form.get("aktion") == "loeschen":
-                    a.db_loeschen(familie, sp.nummer_normal(request.form.get("nummer")))
+                    nummer = sp.nummer_normal(request.form.get("nummer"))
+                    if familie == "telefonbuch":
+                        kt.telefonbuch_setzen(a, nummer, None, "Weboberfläche")
+                    else:
+                        a.db_loeschen(familie, nummer)
                     flash("Eintrag entfernt.")
                 else:
                     nummer = sp.nummer_normal(request.form.get("nummer"))
@@ -446,19 +451,93 @@ def _db_liste(familie, vorlage, titel):
                         raise sp.Eingabefehler("Bitte einen Namen eingeben.")
                     if len(re.sub(r"\D", "", nummer)) < 3:
                         raise sp.Eingabefehler("Bitte eine gültige Telefonnummer eingeben.")
-                    a.db_setzen(familie, nummer, name)
+                    if familie == "telefonbuch":
+                        kt.telefonbuch_setzen(a, nummer, name, "Weboberfläche")
+                    else:
+                        a.db_setzen(familie, nummer, name)
                     flash(f"{titel}: {nummer} gespeichert.")
             if familie == "telefonbuch":
                 _abgleich_anstossen()
             return redirect(request.path)
         with ami() as a:
             eintraege = sorted(a.db_familie(familie).items(), key=lambda x: x[1].lower())
-        extra = {"abgleich": ft.status(), "abgleich_eingerichtet": ft.eingerichtet()} if familie == "telefonbuch" else {}
+        extra = {}
+        if familie == "telefonbuch":
+            kt.verlauf_ausgangsstand(dict(eintraege))
+            extra = {"abgleich": ft.status(), "abgleich_eingerichtet": ft.eingerichtet(),
+                     "quellen": {q: (n, kt.eingerichtet(q), kt.stand(q)) for q, n in kt.QUELLEN.items()},
+                     "anzahl_vorschlaege": len(kt.vorschlaege(dict(eintraege)))}
         return render_template(vorlage, eintraege=eintraege, **extra)
     return ansicht
 
 
 app.add_url_rule("/telefonbuch", "telefonbuch", _db_liste("telefonbuch", "telefonbuch.html", "Telefonbuch"), methods=["GET", "POST"])
+
+
+@app.route("/telefonbuch/vorschlaege", methods=["GET", "POST"])
+@fehler_anzeigen
+def telefonbuch_vorschlaege():
+    with ami() as a:
+        buch = a.db_familie("telefonbuch")
+        liste = kt.vorschlaege(buch)
+        if request.method == "POST":
+            aktion = request.form.get("aktion")
+            gewaehlt = set(request.form.getlist("auswahl"))
+            if aktion == "alle_annehmen":
+                gewaehlt = {v["id"] for v in liste}
+            angenommen = abgelehnt = 0
+            for v in liste:
+                if v["id"] not in gewaehlt:
+                    continue
+                if aktion in ("annehmen", "alle_annehmen"):
+                    kt.annehmen(a, v, request.form.get(f"name_{v['id']}"))
+                    angenommen += 1
+                elif aktion == "ablehnen":
+                    kt.ablehnen(v["schluessel"])
+                    abgelehnt += 1
+            if angenommen:
+                _abgleich_anstossen()
+            flash(f"{angenommen} Vorschläge angenommen, {abgelehnt} abgelehnt." if (angenommen or abgelehnt)
+                  else "Nichts ausgewählt.")
+            return redirect(url_for("telefonbuch_vorschlaege"))
+    return render_template("vorschlaege.html", liste=liste, quellen=kt.QUELLEN,
+                           staende={q: kt.stand(q) for q in kt.QUELLEN if kt.eingerichtet(q)})
+
+
+@app.post("/telefonbuch/quellen/abrufen")
+@fehler_anzeigen
+def telefonbuch_quellen_abrufen():
+    meldungen = [f"{kt.QUELLEN[q]}: {kt.abrufen(q)['meldung']}" for q in kt.QUELLEN if kt.eingerichtet(q)]
+    flash(" · ".join(meldungen) or "Keine Quelle eingerichtet.")
+    return redirect(url_for("telefonbuch_vorschlaege"))
+
+
+@app.get("/telefonbuch/verlauf")
+@app.get("/telefonbuch/verlauf/<nummer>")
+@fehler_anzeigen
+def telefonbuch_verlauf(nummer=None):
+    if nummer is not None and not re.fullmatch(r"\+?[0-9]{3,25}", nummer):
+        abort(404)
+    with ami() as a:
+        buch = a.db_familie("telefonbuch")
+    eintraege = kt.verlauf(nummer, 500 if nummer else 300)
+    return render_template("verlauf.html", eintraege=eintraege, nummer=nummer, aktuell=buch.get(nummer) if nummer else None)
+
+
+@app.post("/telefonbuch/verlauf/wiederherstellen")
+@fehler_anzeigen
+def telefonbuch_verlauf_wiederherstellen():
+    nummer, zeit = request.form.get("nummer", ""), request.form.get("zeit", "")
+    version = next((e for e in kt.verlauf(nummer, 5000) if repr(e["zeit"]) == zeit), None)
+    if version is None:
+        raise sp.Eingabefehler("Diese Version gibt es nicht mehr.")
+    stempel = datetime.fromtimestamp(version["zeit"]).strftime("%d.%m.%Y %H:%M")
+    with ami() as a:
+        kt.telefonbuch_setzen(a, nummer, version["neu"], f"Verlauf: Version vom {stempel} wiederhergestellt")
+    _abgleich_anstossen()
+    flash(f"{nummer}: Version vom {stempel} wiederhergestellt." if version["neu"] is not None
+          else f"{nummer}: wieder entfernt (Stand vom {stempel}).")
+    return redirect(url_for("telefonbuch_verlauf", nummer=nummer))
 
 
 @app.route("/telefonbuch/abgleich", methods=["GET", "POST"])
@@ -781,6 +860,7 @@ ANLEITUNGEN = [
     ("funktionen", "Funktionscodes", "Was man am Telefon eintippen kann"),
     ("unterwegs", "Von unterwegs telefonieren", "Über die VPN-Verbindung der FRITZ!Box"),
     ("probleme", "Wenn etwas nicht klappt", "Häufige Fehler und ihre Lösung"),
+    ("kontakte", "Google & Outlook.com-Kontakte", "Kontakte als Quelle einbinden, mit Freigabe"),
     ("dateien", "Dateien auf dem MX", "Wo Einstellungen, Daten und Protokolle liegen"),
 ]
 

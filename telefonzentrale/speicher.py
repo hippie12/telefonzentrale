@@ -576,12 +576,21 @@ def sicherung_einspielen(ami, d, astdb):
     alt = laden()
     speichern(d)
     erzeugen(d)
+    from . import kontakte  # hier, um einen Import-Kreis zu vermeiden
     for fam, werte in astdb.items():
-        for k in list(ami.db_familie(fam)):
+        vorher = ami.db_familie(fam)
+        for k in list(vorher):
             if k not in werte:
-                ami.db_loeschen(fam, k)
+                if fam == "telefonbuch":
+                    kontakte.telefonbuch_setzen(ami, k, None, "Wiederherstellung", alt=vorher[k])
+                else:
+                    ami.db_loeschen(fam, k)
         for k, v in werte.items():
-            ami.db_setzen(fam, k, v)
+            if fam == "telefonbuch":
+                if vorher.get(k) != v:
+                    kontakte.telefonbuch_setzen(ami, k, v, "Wiederherstellung", alt=vorher.get(k))
+            else:
+                ami.db_setzen(fam, k, v)
     neu_laden(ami)
     return [k for k in STANDARD_ANSAGEN
             if alt["ansagen"].get(k) != d["ansagen"][k]

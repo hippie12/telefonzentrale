@@ -14,9 +14,13 @@
 <form method="post" action="/telefonbuch/abgleich" class="aktionen">{{ csrf_feld() }}<button class="zweit">Jetzt abgleichen</button>
 {% if abgleich.angehalten %}<a class="knopf" href="/telefonbuch/abgleich?loeschen=erlauben">Löschungen erlauben …</a>{% endif %}</form>
 <p class="hilfetext">Neue, geänderte und gelöschte Einträge werden in beide Richtungen übertragen – sofort nach einer Änderung hier, Änderungen auf der FRITZ!Box spätestens nach 2 Minuten. Bei auffällig vielen Löschungen hält der Abgleich zur Sicherheit an. Interne FRITZ!Box-Nummern (**…) werden nicht übernommen.</p>{% endif %}</div>
+<div class="karte"><h2>Google und Outlook.com</h2>
+{% if anzahl_vorschlaege %}<p class="hinweis warn"><strong>{{ anzahl_vorschlaege }} {{ 'Vorschlag wartet' if anzahl_vorschlaege == 1 else 'Vorschläge warten' }}</strong> auf deine Freigabe.</p>{% endif %}
+<table class="werte"><tbody>{% for q, (name, ein, s) in quellen.items() %}<tr><td>{{ name }}</td><td>{% if ein %}{% if s.zeit %}{{ s.zeit | zeitpunkt }} – <span class="{{ 'gruen' if s.ok else 'rot' }}">{{ s.meldung }}</span>{% else %}eingerichtet, noch nicht abgerufen{% endif %}{% else %}<span class="ruhig">nicht eingerichtet</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+<p class="aktionen"><a class="knopf" href="/telefonbuch/vorschlaege">Vorschläge{% if anzahl_vorschlaege %} ({{ anzahl_vorschlaege }}){% endif %}</a><a class="knopf zweit" href="/telefonbuch/verlauf">Verlauf</a><a class="knopf zweit" href="/anleitung/kontakte">Einrichten …</a></p></div>
 <div class="karte"><form method="post" class="zeile">{{ csrf_feld() }}<input type="hidden" name="aktion" value="speichern">
 <label class="inline">Name <input type="text" name="name" maxlength="40" required></label><label class="inline">Nummer <input type="text" name="nummer" maxlength="25" placeholder="0170… oder +49…" required></label><button>Hinzufügen</button></form></div>
 <div class="karte"><table><thead><tr><th>Name</th><th>Nummer</th><th></th></tr></thead><tbody>
-{% for nummer, name in eintraege %}<tr><td>{{ name }}</td><td>{{ nummer }}</td><td><form method="post">{{ csrf_feld() }}<input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="nummer" value="{{ nummer }}"><button class="zweit klein">Entfernen</button></form></td></tr>
+{% for nummer, name in eintraege %}<tr><td>{{ name }}</td><td><a href="/telefonbuch/verlauf/{{ nummer }}" title="Verlauf">{{ nummer }}</a></td><td><form method="post">{{ csrf_feld() }}<input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="nummer" value="{{ nummer }}"><button class="zweit klein">Entfernen</button></form></td></tr>
 {% else %}<tr><td colspan="3" class="ruhig">Noch keine Einträge.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

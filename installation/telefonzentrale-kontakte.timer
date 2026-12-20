@@ -1,0 +1,10 @@
+[Unit]
+Description=Telefonzentrale: Google/Outlook.com-Kontakte alle 15 Minuten abrufen
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

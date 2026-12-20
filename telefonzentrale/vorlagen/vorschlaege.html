@@ -1,0 +1,21 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Vorschläge fürs Telefonbuch{% endblock %}
+{% block inhalt %}
+<h1>Vorschläge fürs Telefonbuch</h1><p class="unter">Änderungen aus Google und Outlook.com kommen erst nach deiner Freigabe ins Telefonbuch (und von dort zur FRITZ!Box). Den Namen kannst du vor dem Annehmen ändern. Abgelehnte Vorschläge erscheinen erst wieder, wenn sich der Kontakt in der Quelle erneut ändert.</p>
+<div class="karte"><h2>Quellen</h2><table class="werte"><tbody>
+{% for q, n in quellen.items() %}<tr><td>{{ n }}</td><td>{% if q in staende %}{% set s = staende[q] %}{% if s.zeit %}{{ s.zeit | zeitpunkt }} – <span class="{{ 'gruen' if s.ok else 'rot' }}">{{ s.meldung }}</span>{% else %}<span class="ruhig">noch nicht abgerufen</span>{% endif %}{% else %}<span class="ruhig">nicht eingerichtet – auf dem MX: <code>sudo kontakte-einrichten {{ q }}</code></span>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<form method="post" action="/telefonbuch/quellen/abrufen" class="aktionen">{{ csrf_feld() }}<button class="zweit">Jetzt abrufen</button><a class="knopf zweit" href="/telefonbuch">Zum Telefonbuch</a><a class="knopf zweit" href="/telefonbuch/verlauf">Verlauf</a></form>
+<p class="hilfetext">Automatischer Abruf alle 15 Minuten. Es wird nur gelesen – in Google und Outlook.com ändert die Anlage nie etwas.</p></div>
+<div class="karte"><h2>Offene Vorschläge ({{ liste | length }})</h2>
+{% if liste %}<form method="post">{{ csrf_feld() }}
+<table><thead><tr><th></th><th>Quelle</th><th>Art</th><th>Nummer</th><th>Jetzt im Telefonbuch</th><th>Vorschlag</th></tr></thead><tbody>
+{% for v in liste %}<tr><td><input type="checkbox" name="auswahl" value="{{ v.id }}" aria-label="auswählen: {{ v.nummer }}"></td>
+<td>{{ quellen[v.quelle] }}</td>
+<td>{% if v.art == 'neu' %}<span class="marke-klein">neu</span>{% elif v.art == 'aendern' %}<span class="marke-klein warn">Name geändert</span>{% else %}<span class="marke-klein warn">in der Quelle entfernt</span>{% endif %}</td>
+<td><a href="/telefonbuch/verlauf/{{ v.nummer }}">{{ v.nummer }}</a></td><td>{{ v.lokal or '–' }}</td>
+<td>{% if v.art == 'entfernt' %}<em>aus dem Telefonbuch entfernen</em>{% else %}<input type="text" name="name_{{ v.id }}" value="{{ v.vorschlag }}" maxlength="40" aria-label="Name für {{ v.nummer }}">{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<p class="aktionen"><button name="aktion" value="annehmen">Ausgewählte annehmen</button><button class="zweit" name="aktion" value="ablehnen">Ausgewählte ablehnen</button><button class="zweit" name="aktion" value="alle_annehmen">Alle annehmen</button></p></form>
+{% else %}<p class="ruhig">Keine offenen Vorschläge – alles auf Stand.</p>{% endif %}</div>
+{% endblock %}

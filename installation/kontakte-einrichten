@@ -1,0 +1,93 @@
+#!/usr/bin/python3
+"""Google Kontakte oder Outlook.com-Kontakte als (nur lesende) Quelle einrichten.
+
+Aufruf:  sudo kontakte-einrichten google
+         sudo kontakte-einrichten microsoft
+         sudo kontakte-einrichten entfernen google|microsoft
+
+Die Zugangsschlüssel werden nur hier eingegeben und in
+/var/lib/telefonzentrale/quellen/ gespeichert (nur die Telefonzentrale darf
+sie lesen). Danach wird einmal abgerufen – ins Telefonbuch kommt erst etwas,
+wenn du die Vorschläge in der Weboberfläche freigibst.
+"""
+import getpass
+import os
+import pwd
+import subprocess
+import sys
+
+if os.geteuid() != 0:
+    os.execvp("sudo", ["sudo", sys.argv[0]] + sys.argv[1:])
+
+sys.path.insert(0, "/opt/telefonzentrale")
+from telefonzentrale import kontakte as kt  # noqa: E402
+
+nutzer = pwd.getpwnam("telefonzentrale")
+
+
+def speichern(q, daten):
+    os.makedirs(kt.VERZ, mode=0o700, exist_ok=True)
+    os.chown(kt.VERZ, nutzer.pw_uid, nutzer.pw_gid)
+    kt._schreiben(kt.zugang_pfad(q), daten)
+    os.chown(kt.zugang_pfad(q), nutzer.pw_uid, nutzer.pw_gid)
+
+
+def erster_abruf(q):
+    print("\nErster Abruf …")
+    r = subprocess.run(["runuser", "-u", "telefonzentrale", "--", "/usr/bin/python3", "-c",
+                        f"from telefonzentrale import kontakte as kt; s = kt.abrufen('{q}'); print(('OK: ' if s['ok'] else 'Problem: ') + s['meldung'])"],
+                       cwd="/opt/telefonzentrale")
+    subprocess.run(["systemctl", "enable", "--now", "telefonzentrale-kontakte.timer"], check=False)
+    print("Ab jetzt wird alle 15 Minuten abgerufen. Vorschläge: Weboberfläche → Telefonbuch → Vorschläge.")
+
+
+art = sys.argv[1:2]
+if art == ["entfernen"] and sys.argv[2:3] and sys.argv[2] in kt.QUELLEN:
+    for p in (kt.zugang_pfad(sys.argv[2]), kt.stand_pfad(sys.argv[2])):
+        if os.path.exists(p):
+            os.unlink(p)
+    print(f"{kt.QUELLEN[sys.argv[2]]} entfernt (Telefonbuch und Verlauf bleiben unverändert).")
+    sys.exit(0)
+if art not in (["google"], ["microsoft"]):
+    sys.exit(__doc__)
+q = art[0]
+print(f"{kt.QUELLEN[q]} einrichten – nur lesend. Anleitung: Weboberfläche → Anleitung → Google & Outlook.com-Kontakte\n")
+gruppe = input("Name der Gruppe (Google: Label, Outlook.com: Kategorie) [Telefonanlage]: ").strip() or "Telefonanlage"
+
+try:
+    if q == "google":
+        client_id = input("Client-ID der Google-App: ").strip()
+        client_secret = getpass.getpass("Clientschlüssel (wird nicht angezeigt): ").strip()
+        if not client_id.endswith(".apps.googleusercontent.com") or not client_secret:
+            sys.exit("Client-ID oder Clientschlüssel fehlt bzw. sieht falsch aus.")
+        link, pruef, zustand = kt.google_anmeldelink(client_id)
+        print("\n1. Diesen Link im Browser (am PC) öffnen und mit deinem Google-Konto anmelden:\n")
+        print(link)
+        print("\n2. Zugriff auf die Kontakte (nur lesen) erlauben.")
+        print("3. Danach zeigt der Browser „Seite nicht erreichbar“ (127.0.0.1) – das ist richtig.")
+        print("   Die KOMPLETTE Adresse aus der Adresszeile kopieren und hier einfügen.\n")
+        adresse = input("Adresse: ").strip()
+        refresh = kt.google_code_tauschen(client_id, client_secret, adresse, pruef, zustand)
+        daten = {"client_id": client_id, "client_secret": client_secret, "refresh_token": refresh, "gruppe": gruppe}
+        print("Teste …", end=" ", flush=True)
+        print(f"{len(kt.google_holen(daten))} Nummern im Label „{gruppe}“ gefunden.")
+    else:
+        client_id = input("Anwendungs-ID (Client-ID) der Microsoft-App: ").strip()
+        if len(client_id) != 36:
+            sys.exit("Die Anwendungs-ID sieht falsch aus (erwartet: 36 Zeichen, z. B. 1234abcd-…).")
+        geraet = kt.microsoft_geraetecode(client_id)
+        print(f"\nIm Browser {geraet['verification_uri']} öffnen und diesen Code eingeben: {geraet['user_code']}")
+        print("Dann mit dem Outlook.com-Konto anmelden und den Lesezugriff auf die Kontakte erlauben.")
+        print("Warte auf die Anmeldung …")
+        refresh = kt.microsoft_warten(client_id, geraet)
+        daten = {"client_id": client_id, "refresh_token": refresh, "gruppe": gruppe}
+        print("Teste …", end=" ", flush=True)
+        print(f"{len(kt.microsoft_holen(daten))} Nummern in der Kategorie „{gruppe}“ gefunden.")
+except kt.QuellenFehler as e:
+    sys.exit(f"\nFehler: {e}")
+except KeyboardInterrupt:
+    sys.exit("\nAbgebrochen.")
+
+speichern(q, daten)
+print("Gespeichert.")
+erster_abruf(q)

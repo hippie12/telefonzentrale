@@ -10,6 +10,19 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.4.0] – 2026-12-20
+
+### Neu
+- **Google Kontakte und Outlook.com-Kontakte als Quelle** (nur lesend, optional): Kontakte einer Gruppe (Google-Label / Outlook-Kategorie, Standard „Telefonanlage“) werden alle 15 Minuten abgerufen; in Google und Outlook.com wird nie etwas geändert
+- **Vorschläge mit Freigabe**: neue Nummern, geänderte Namen und in der Quelle entfernte Nummern erscheinen unter Telefonbuch → Vorschläge; einzeln oder gesammelt annehmen oder ablehnen, Namen vor dem Annehmen anpassen. Abgelehnte Vorschläge kommen erst wieder, wenn sich der Kontakt in der Quelle erneut ändert. Angenommenes geht automatisch weiter zur FRITZ!Box
+- **Verlauf des Telefonbuchs**: jede Änderung – aus Weboberfläche, FRITZ!Box, Vorschlag oder Wiederherstellung – mit Zeit, altem/neuem Wert und Herkunft; jede frühere Version einer Nummer lässt sich wiederherstellen
+- Einrichtung am MX: `sudo kontakte-einrichten google|microsoft` (Google: OAuth mit PKCE, Microsoft: Gerätecode); Anleitung „Google & Outlook.com-Kontakte“ mit den Schritten zur App-Registrierung
+- Schutz: meldet eine Quelle ihre Gruppe plötzlich leer, bleibt der alte Stand erhalten
+- Tests: `python3 tests/test_kontakte.py`
+
+### Geändert
+- Alle Änderungen am Telefonbuch laufen über eine gemeinsame Stelle, die den Verlauf schreibt (auch FRITZ!Box-Abgleich und Wiederherstellung einer Sicherung)
+
 ## [1.3.0] – 2026-12-20
 
 ### Neu
@@ -62,7 +75,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/hippie12/telefonzentrale/compare/v1.0.0...v1.1.0

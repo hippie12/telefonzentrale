@@ -1,0 +1,35 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Google Kontakte und Outlook.com-Kontakte lassen sich als <strong>Quelle</strong> einbinden. Die Anlage liest dort nur – sie ändert in Google und Outlook.com nie etwas. Berücksichtigt werden nur Kontakte in einer Gruppe, Standardname <strong>„Telefonanlage“</strong> (Google: Label, Outlook.com: Kategorie).</p>
+<p>Alle 15 Minuten wird abgerufen. Änderungen erscheinen unter <a href="/telefonbuch/vorschlaege">Telefonbuch → Vorschläge</a>; erst nach deiner Freigabe kommen sie ins Telefonbuch und von dort zur FRITZ!Box. Jede Änderung steht im <a href="/telefonbuch/verlauf">Verlauf</a> und kann zurückgeholt werden.</p>
+<p class="hinweis">Die Anmeldung läuft über eine eigene „App“ bei Google bzw. Microsoft. Die legst du einmal selbst an – sie gehört dir, und die Telefonzentrale bekommt nur einen Lese-Schlüssel, nie dein Kennwort.</p>
+
+<h3>Google Kontakte</h3>
+<ol>
+<li>In <a href="https://contacts.google.com" rel="noopener">Google Kontakte</a> ein Label <strong>Telefonanlage</strong> anlegen und die gewünschten Kontakte hinzufügen.</li>
+<li><a href="https://console.cloud.google.com" rel="noopener">console.cloud.google.com</a> öffnen, ein neues Projekt anlegen (z. B. „Telefonzentrale“).</li>
+<li><em>APIs &amp; Dienste → Bibliothek</em>: <strong>People API</strong> suchen und aktivieren.</li>
+<li><em>OAuth-Zustimmungsbildschirm</em> (bzw. <em>Google Auth Platform</em>): Typ <strong>Extern</strong>, App-Name „Telefonzentrale“, eigene E-Mail-Adresse eintragen. Unter <em>Zielgruppe</em> dich selbst als Testnutzer hinzufügen.</li>
+<li>Veröffentlichungsstatus auf <strong>„In Produktion“</strong> stellen. Sonst läuft der Schlüssel nach 7 Tagen ab. Eine Überprüfung durch Google ist für die eigene Nutzung nicht nötig; bei der Anmeldung erscheint dann „Google hat diese App nicht überprüft“ → <em>Erweitert → Weiter zu Telefonzentrale</em>.</li>
+<li><em>Anmeldedaten → Anmeldedaten erstellen → OAuth-Client-ID</em> (bzw. <em>Clients → Client erstellen</em>), Typ <strong>Desktop-App</strong>. Client-ID und Clientschlüssel bereithalten.</li>
+<li>Am MX: <code>sudo kontakte-einrichten google</code> – fragt Client-ID und Schlüssel ab und zeigt einen Link. Den am PC öffnen, anmelden, <em>Kontakte ansehen</em> erlauben. Danach zeigt der Browser „Seite nicht erreichbar“ – die komplette Adresse aus der Adresszeile kopieren und ins Programm einfügen.</li>
+</ol>
+
+<h3>Outlook.com-Kontakte (privates Microsoft-Konto)</h3>
+<ol>
+<li>In <a href="https://outlook.live.com/people/" rel="noopener">Outlook.com → Kontakte</a> den gewünschten Kontakten die Kategorie <strong>Telefonanlage</strong> geben (Kontakte im Standard-Kontaktordner).</li>
+<li><a href="https://entra.microsoft.com" rel="noopener">entra.microsoft.com</a> (oder portal.azure.com) mit dem Microsoft-Konto öffnen → <em>App-Registrierungen → Neue Registrierung</em>. Name „Telefonzentrale“, unterstützte Kontotypen: <strong>Nur persönliche Microsoft-Konten</strong>. Umleitungs-URI leer lassen. Beim ersten Mal legt Microsoft dafür ggf. ein kostenloses Verzeichnis an.</li>
+<li><em>Authentifizierung → Öffentliche Clientflows zulassen</em>: <strong>Ja</strong>, speichern.</li>
+<li><em>API-Berechtigungen → Berechtigung hinzufügen → Microsoft Graph → Delegierte Berechtigungen</em>: <strong>Contacts.Read</strong>.</li>
+<li><em>Übersicht</em>: <strong>Anwendungs-ID (Client-ID)</strong> kopieren.</li>
+<li>Am MX: <code>sudo kontakte-einrichten microsoft</code> – fragt die Anwendungs-ID ab und zeigt einen Code. Am PC <code>microsoft.com/devicelogin</code> öffnen, Code eingeben, anmelden und den Lesezugriff erlauben.</li>
+</ol>
+
+<h3>Wie die Vorschläge funktionieren</h3>
+<table><tbody>
+<tr><td><span class="marke-klein">neu</span></td><td>Nummer steht in der Gruppe, aber nicht im Telefonbuch</td></tr>
+<tr><td><span class="marke-klein warn">Name geändert</span></td><td>Nummer gibt es, der Name in der Quelle ist anders – den Namen kannst du vor dem Annehmen anpassen</td></tr>
+<tr><td><span class="marke-klein warn">in der Quelle entfernt</span></td><td>Nummer war in der Gruppe und ist es nicht mehr; Annehmen entfernt sie aus dem Telefonbuch</td></tr>
+</tbody></table>
+<p>Abgelehnte Vorschläge kommen erst wieder, wenn sich der Kontakt in der Quelle erneut ändert. Nimmst du einen Vorschlag mit geändertem Namen an, bleibt dein Name – bis die Quelle sich wieder ändert. Wird eine Gruppe plötzlich leer gemeldet, behält die Anlage zur Sicherheit den alten Stand.</p>
+<p>Quelle wieder abmelden: <code>sudo kontakte-einrichten entfernen google</code> (bzw. <code>microsoft</code>). Zusätzlich den Zugriff im Konto widerrufen: Google → <em>Konto → Sicherheit → Drittanbieter-Apps</em>, Microsoft → <em>account.live.com/consent/Manage</em>.</p>
+{% endblock %}

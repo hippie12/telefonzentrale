@@ -1,0 +1,12 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Verlauf{% endblock %}
+{% block inhalt %}
+<h1>{% if nummer %}Verlauf von {{ nummer }}{% else %}Verlauf des Telefonbuchs{% endif %}</h1>
+<p class="unter">Jede Änderung am Telefonbuch mit Herkunft. {% if nummer %}Jetzt: <strong>{{ aktuell or 'nicht im Telefonbuch' }}</strong>. Mit „Wiederherstellen“ wird genau dieser Stand wieder eingestellt – auch auf der FRITZ!Box.{% else %}Zum Wiederherstellen auf die Nummer klicken.{% endif %}</p>
+<p class="aktionen"><a class="knopf zweit" href="/telefonbuch">Zum Telefonbuch</a>{% if nummer %}<a class="knopf zweit" href="/telefonbuch/verlauf">Ganzer Verlauf</a>{% endif %}<a class="knopf zweit" href="/telefonbuch/vorschlaege">Vorschläge</a></p>
+<div class="karte"><table><thead><tr><th>Zeit</th>{% if not nummer %}<th>Nummer</th>{% endif %}<th>Vorher</th><th>Nachher</th><th>Herkunft</th>{% if nummer %}<th></th>{% endif %}</tr></thead><tbody>
+{% for e in eintraege %}<tr><td>{{ e.zeit | zeitpunkt }}</td>{% if not nummer %}<td><a href="/telefonbuch/verlauf/{{ e.nummer }}">{{ e.nummer }}</a></td>{% endif %}
+<td>{{ e.alt if e.alt is not none else '–' }}</td><td>{% if e.neu is none %}<em>entfernt</em>{% else %}{{ e.neu }}{% endif %}</td><td class="ruhig">{{ e.quelle }}</td>
+{% if nummer %}<td>{% if e.neu != aktuell %}<form method="post" action="/telefonbuch/verlauf/wiederherstellen">{{ csrf_feld() }}<input type="hidden" name="nummer" value="{{ nummer }}"><input type="hidden" name="zeit" value="{{ e.zeit }}"><button class="zweit klein">{{ 'Wieder entfernen' if e.neu is none else 'Wiederherstellen' }}</button></form>{% else %}<span class="ruhig">aktuell</span>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="6" class="ruhig">Noch keine Änderungen.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

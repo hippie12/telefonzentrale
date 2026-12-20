@@ -10,8 +10,11 @@ rm -rf /opt/telefonzentrale.alt; mv /opt/telefonzentrale /opt/telefonzentrale.al
 install -m 640 -o root -g asterisk "$Q/asterisk/extensions.conf" /etc/asterisk/extensions.conf
 install -m 644 "$Q/installation/telefonzentrale.service" /etc/systemd/system/telefonzentrale.service; systemctl daemon-reload
 install -m 755 "$Q/installation/fritzbox-telefonbuch-einrichten" /usr/local/sbin/fritzbox-telefonbuch-einrichten
+install -m 755 "$Q/installation/kontakte-einrichten" /usr/local/sbin/kontakte-einrichten
+install -m 644 "$Q/installation/telefonzentrale-kontakte.service" "$Q/installation/telefonzentrale-kontakte.timer" /etc/systemd/system/
 install -m 644 "$Q/installation/telefonzentrale-telefonbuch.service" "$Q/installation/telefonzentrale-telefonbuch.timer" /etc/systemd/system/
 systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer >/dev/null 2>&1 || true
+[ -n "$(ls /var/lib/telefonzentrale/quellen/*-zugang.json 2>/dev/null)" ] && systemctl enable --now telefonzentrale-kontakte.timer >/dev/null 2>&1 || true
 install -d -o telefonzentrale -g telefonzentrale -m 700 /var/lib/telefonzentrale/cache
 asterisk -rx "dialplan reload" >/dev/null
 systemctl restart telefonzentrale; sleep 2; systemctl is-active telefonzentrale

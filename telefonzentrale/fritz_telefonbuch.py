@@ -28,6 +28,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
+from . import kontakte as kontaktquellen
 from . import speicher as sp
 from .ami import Ami, _lies_geheimnis
 
@@ -324,9 +325,9 @@ def _abgleichen(fritz, ami, buch, loeschen_erlauben):
 
     # --- dann die Anlage ---------------------------------------------
     for nr, name in plan["lokal_setzen"].items():
-        ami.db_setzen("telefonbuch", nr, name)
+        kontaktquellen.telefonbuch_setzen(ami, nr, name, "FRITZ!Box", alt=L.get(nr))
     for nr in plan["lokal_loeschen"]:
-        ami.db_loeschen("telefonbuch", nr)
+        kontaktquellen.telefonbuch_setzen(ami, nr, None, "FRITZ!Box", alt=L.get(nr))
 
     _json_schreiben(STAND, {"telefonbuch": buch, "zeit": time.time(), "eintraege": neu_S})
     return {
