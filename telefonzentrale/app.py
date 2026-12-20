@@ -445,11 +445,14 @@ def sprachmenue():
             pass
         text = request.form.get("text", "").strip()
         stimme = request.form.get("stimme", "")
+        vorher = d["ansage_stimmen"].get("menue", d["stimme"])
         if stimme in ("", "standard") or not sp.stimme_ok(stimme):
             d["ansage_stimmen"].pop("menue", None)
         else:
             d["ansage_stimmen"]["menue"] = stimme
-        if text and (text != d["ansagen"].get("menue") or request.form.get("neu") == "1"):
+        # Neu vorlesen bei neuem Text, anderer Stimme oder ausdrücklich per Knopf „Mit dieser Stimme vorlesen“
+        if text and (" ".join(text.split()) != d["ansagen"].get("menue") or request.form.get("aktion") == "vorlesen"
+                     or d["ansage_stimmen"].get("menue", d["stimme"]) != vorher):
             hinten = sp.ansage_erzeugen("menue", text, d["ansage_stimmen"].get("menue", d["stimme"]))
             d["ansagen"]["menue"] = " ".join(text.split())
             if hinten:

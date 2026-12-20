@@ -2,13 +2,14 @@
 {% block titel %}Sprachmenü{% endblock %}
 {% block inhalt %}
 <h1>Sprachmenü</h1><p class="unter">Anrufer von außen hören eine Ansage und wählen per Taste, wohin sie wollen. Aktiv, wenn unter <a href="/verteilung">Anrufverteilung</a> „Sprachmenü“ gewählt ist. Testen: intern die <strong>90</strong> anrufen.</p>
-<form method="post">{{ csrf_feld() }}
+<form method="post">{{ csrf_feld() }}<button hidden tabindex="-1" aria-hidden="true"></button>{# Enter = Speichern, nicht „Vorlesen“ #}
 <div class="karte"><h2>Ansage</h2><textarea name="text" maxlength="600" aria-label="Ansagetext">{{ d.ansagen.menue }}</textarea>
 <p class="hilfetext">Wird automatisch vorgelesen. Nenne die Tasten, die du unten belegst.</p>
 {% if laeuft %}<p><span class="marke-klein warn">Neue Fassung wird gerade erzeugt …</span></p>{% endif %}
 <p class="aktionen"><audio controls preload="none" src="/ansagen/menue.wav"></audio>
 <select name="stimme" aria-label="Stimme"><option value="standard">Standardstimme</option>{% for k, n, l in stimmen %}<option value="{{ k }}" {{ 'selected' if d.ansage_stimmen.get('menue') == k }}>{{ n }}</option>{% endfor %}</select>
-<label class="inline"><input type="checkbox" name="neu" value="1"> auch ohne Textänderung neu vorlesen</label></p></div>
+<button name="aktion" value="vorlesen" class="zweit">Mit dieser Stimme vorlesen</button></p>
+<p class="hilfetext">Stimme wählen und „Mit dieser Stimme vorlesen“ – speichert alles und erzeugt die Ansage neu. „Speichern“ unten liest ebenfalls neu vor, wenn sich Text oder Stimme geändert haben.</p></div>
 <div class="karte"><h2>Tasten</h2><table><thead><tr><th>Taste</th><th>Ziel</th></tr></thead><tbody>
 {% for t in '1234567890' %}<tr><td><kbd>{{ t }}</kbd></td><td><select name="taste_{{ t }}" aria-label="Ziel für Taste {{ t }}"><option value="">– nicht belegt –</option>
 {% for nr, n in d.nebenstellen | dictsort %}<option value="{{ nr }}" {{ 'selected' if d.menue.tasten.get(t) == nr }}>Nebenstelle {{ nr }} {{ n.name }}</option>{% endfor %}
