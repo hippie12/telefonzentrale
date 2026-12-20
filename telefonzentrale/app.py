@@ -172,7 +172,8 @@ def _kontakte(a):
     for e in a.liste("PJSIPShowContacts"):
         if e.get("Event") != "ContactList":
             continue
-        aor = e.get("Aor") or e.get("ObjectName", "").split("/")[0]
+        # Asterisk 22 liefert ObjectName „11;@<hash>“ (ältere: „11/sip:…“) und kein Aor-Feld
+        aor = e.get("Aor") or e.get("Endpoint") or re.split(r"[/;]", e.get("ObjectName", ""))[0]
         uri = e.get("Uri", "")
         ip = re.search(r"@([\d.]+)", uri)
         erg.setdefault(aor, []).append({

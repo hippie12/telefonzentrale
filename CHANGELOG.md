@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.9.2] – 2026-12-20
+
+### Behoben
+- **Angemeldete Geräte wurden als „nicht angemeldet“ angezeigt** (Übersicht und Nebenstellen): Asterisk 22 meldet Kontakte als `11;@<hash>` ohne `Aor`-Feld, die Weboberfläche erwartete `11/sip:…`. Die Nebenstelle wird jetzt aus `Endpoint` bzw. beiden Schreibweisen gelesen
+
 ## [1.9.1] – 2026-12-20
 
 ### Behoben
@@ -150,7 +155,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.1...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/hippie12/telefonzentrale/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/hippie12/telefonzentrale/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/hippie12/telefonzentrale/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...v1.8.1
