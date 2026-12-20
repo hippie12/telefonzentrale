@@ -2,15 +2,40 @@
 <p>Die Anlage stellt ihr Telefonbuch und die Nebenstellen als <strong>LDAP-Verzeichnis</strong> bereit – der übliche Weg, wie Tischtelefone und Softphones ein zentrales Telefonbuch durchsuchen. Die Zugangsdaten (Server, Basis, Benutzer, Passwort) stehen unter <a href="/telefonbuch/ldap">Telefonbuch → Für Telefone (LDAP)</a>.</p>
 <p class="hinweis">Nur lesen, nur aus dem Heimnetz (bzw. über VPN), nur mit Anmeldung. Änderungen immer in der Weboberfläche, auf der FRITZ!Box oder über die Kontakte-Quellen – das Verzeichnis zieht spätestens nach 2 Minuten nach.</p>
 
-<h3>Linphone (Rechner und Handy, ab Version 5.2)</h3>
+<h3>Linphone – gemeinsame Werte (Rechner und Android, ab Version 5.2)</h3>
+<table><tbody>
+<tr><td>Server-Adresse (URI)</td><td><code>ldap://IP-des-MX:389</code> – <strong>nicht</strong> <code>ldap://…:636</code>; TLS aus</td></tr>
+<tr><td>DN binden (Bind DN)</td><td><code>cn=telefonbuch,dc=telefonanlage,dc=local</code> – mit <strong>cn</strong></td></tr>
+<tr><td>Passwort</td><td>Lese-Passwort von der Seite <a href="/telefonbuch/ldap">Für Telefone (LDAP)</a> (24 Zeichen) – am besten kopieren</td></tr>
+<tr><td>Suchbasis (Base object)</td><td><code>ou=telefonbuch,dc=telefonanlage,dc=local</code> – mit <strong>ou</strong>; die Vorgabe <code>dc=example,dc=com</code> ersetzen</td></tr>
+<tr><td>Filter</td><td><code>(|(cn=*%s*)(telephoneNumber=*%s*))</code></td></tr>
+<tr><td>Namensattribute</td><td><code>cn</code></td></tr>
+<tr><td>SIP-Attribute</td><td><code>telephoneNumber</code></td></tr>
+<tr><td>SIP-Domäne</td><td>IP des MX</td></tr>
+</tbody></table>
+<p class="hinweis warn"><strong>Häufigster Stolperstein:</strong> <em>DN binden</em> (cn=…) und <em>Suchbasis</em> (ou=…) vertauscht, oder die Suchbasis steht noch auf <code>dc=example,dc=com</code>.</p>
+<p>Gesucht wird erst beim Tippen: im <strong>Suchfeld</strong> oben bzw. im Wählfeld ein paar Buchstaben eingeben. Die normale Kontaktliste lädt das Verzeichnis nicht komplett.</p>
+
+<h4>Linphone am Windows-Rechner (6.x)</h4>
 <ol>
-<li><em>Einstellungen → Kontakte</em> (Rechner: <em>Einstellungen → LDAP</em> bzw. <em>Verzeichnisse</em>; Handy ab 6.x: <em>Einstellungen → Kontakte → LDAP-Server hinzufügen</em>).</li>
-<li>Server-Adresse: <code>ldap://IP-des-MX</code> (verschlüsselt <code>ldaps://IP-des-MX</code> – dann das Zertifikat der Telefonzentrale vertrauen bzw. „TLS-Prüfung“ ausschalten, weil es selbst ausgestellt ist).</li>
-<li>Bind DN und Passwort wie angezeigt; Basis-Objekt: <code>ou=telefonbuch,dc=telefonanlage,dc=local</code>.</li>
-<li>Filter: <code>(|(cn=*%s*)(telephoneNumber=*%s*))</code>, Name-Attribut <code>cn</code>, SIP-/Nummern-Attribut <code>telephoneNumber</code>, SIP-Domain: IP des MX.</li>
-<li>Danach findet die Suche im Wählfeld bzw. in den Kontakten auch die Einträge der Anlage.</li>
+<li><em>Einstellungen → LDAP</em> (bzw. <em>Kontakte → LDAP-Verzeichnisse</em>) → <em>Hinzufügen</em>, Werte wie oben eintragen, aktivieren, speichern.</li>
+<li><strong>Wichtig unter Windows:</strong> Linphone löst die Adresse standardmäßig selbst auf und macht daraus <code>::ffff:192.168.178.…</code>. Damit scheitert die Verbindung unter Windows sofort (im Protokoll: <code>WSAEADDRNOTAVAIL</code>, <code>Can't contact LDAP server</code>) – beim MX kommt gar nichts an. Abhilfe:
+<ol>
+<li>Gibt es in den LDAP-Einstellungen einen Schalter wie <em>„Linphone-DNS verwenden“ / „Use SAL“</em>: ausschalten.</li>
+<li>Sonst: Linphone <strong>ganz beenden</strong> (Rechtsklick aufs Symbol in der Taskleiste → <em>Beenden</em>), die Datei <code>%LOCALAPPDATA%\linphone\linphonerc</code> mit dem Editor öffnen, im Abschnitt <code>[remote_contact_directory_0]</code> die Zeile <code>ldap_use_sal=1</code> in <code>ldap_use_sal=0</code> ändern, speichern, Linphone wieder starten.</li>
+</ol></li>
+<li>Kontrolle: <em>Einstellungen → Erweitert → Protokolle/Debug</em> einschalten; in <code>%LOCALAPPDATA%\linphone\logs\</code> sollte bei einer Suche <code>[LDAP]</code> ohne Fehler und eine Trefferzahl stehen.</li>
 </ol>
-<p class="hilfetext">Ältere Linphone-Versionen (vor 5.2) können kein LDAP – dann aktualisieren.</p>
+
+<h4>Linphone auf Android (6.x)</h4>
+<ol>
+<li><em>Menü (☰) bzw. Profilbild → Einstellungen → Kontakte → LDAP-Server hinzufügen</em> (ältere 5.x: <em>Einstellungen → Kontakte → LDAP</em>).</li>
+<li>Werte wie in der Tabelle oben eintragen, <em>TLS verwenden</em> aus, speichern und aktivieren.</li>
+<li>Das Handy muss im <strong>Heimnetz-WLAN</strong> sein (oder per VPN der FRITZ!Box verbunden) – von außen ist das Verzeichnis gesperrt.</li>
+<li>Im Suchfeld (Kontakte oder Wählen) Buchstaben eintippen.</li>
+<li>Das Windows-Problem mit <code>::ffff:</code>-Adressen tritt unter Android normalerweise nicht auf. Falls doch nichts kommt: in Linphone <em>Einstellungen → Erweitert → Debug-Protokoll</em> einschalten, suchen, dann <em>Protokolle teilen/hochladen</em> – oder Bescheid geben, dann schaue ich auf dem MX nach, ob die Anfrage ankommt. Die Datei <code>linphonerc</code> ist auf Android ohne Root nicht zugänglich.</li>
+</ol>
+<p class="hilfetext">Ältere Linphone-Versionen (vor 5.2) können kein LDAP – dann aktualisieren. Die Menünamen können je nach Version leicht abweichen.</p>
 
 <h3>OpenScape Desk Phone (CP-Reihe)</h3>
 <ol>

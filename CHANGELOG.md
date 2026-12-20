@@ -10,6 +10,15 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.5.1] – 2026-12-20
+
+### Geändert
+- Anleitung „Telefonbuch am Telefon (LDAP)“: Linphone für Windows und Android getrennt beschrieben, Tabelle mit allen Feldern, Hinweis auf vertauschtes „DN binden“/„Suchbasis“
+- LDAP-Server protokolliert Verbindungen, Anmeldungen und Suchen (`journalctl -u slapd`) – zur Fehlersuche bei Telefonen
+
+### Behoben
+- Anleitung: Linphone unter Windows erreicht den LDAP-Server nicht (`WSAEADDRNOTAVAIL`, weil Linphone die Adresse als `::ffff:…` auflöst) – Abhilfe `ldap_use_sal=0` beschrieben
+
 ## [1.5.0] – 2026-12-20
 
 ### Neu
@@ -92,7 +101,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...v1.4.0

@@ -60,6 +60,9 @@ dn: cn=config
 changetype: modify
 replace: olcDisallows
 olcDisallows: bind_anon
+-
+replace: olcLogLevel
+olcLogLevel: stats
 LDIF
 
 # Einträge: Organisationseinheit und die beiden Zugänge
