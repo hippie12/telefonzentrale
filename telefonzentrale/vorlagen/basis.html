@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titel %}{% endblock %} · Telefonzentrale</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}"></head>
+<body>
+{% if session.angemeldet %}
+<header>
+  <a class="marke" href="/">☎ Telefonzentrale <span>MX</span></a>
+  {% set p = request.path %}
+  <nav aria-label="Hauptmenü">
+    {% for ziel, name in [('/', 'Übersicht'), ('/nebenstellen', 'Nebenstellen'), ('/verteilung', 'Anrufverteilung'), ('/sprachmenue', 'Sprachmenü'), ('/anrufliste', 'Anrufliste'), ('/anrufbeantworter', 'Anrufbeantworter'), ('/telefonbuch', 'Telefonbuch'), ('/sperrliste', 'Sperrliste'), ('/ansagen', 'Ansagen'), ('/system', 'System')] %}
+    <a href="{{ ziel }}" {% if (ziel == '/' and p == '/') or (ziel != '/' and p.startswith(ziel)) %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+    <a class="hilfe" href="/anleitung" {% if p.startswith('/anleitung') %}aria-current="page"{% endif %}>📖 Anleitung</a>
+  </nav>
+  <form method="post" action="/abmelden"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="zweit klein">Abmelden</button></form>
+</header>
+{% endif %}
+<main>
+{% for kat, m in get_flashed_messages(with_categories=true) %}<div class="hinweis {{ 'fehler' if kat == 'fehler' else '' }}" role="status">{{ m }}</div>{% endfor %}
+{% block inhalt %}{% endblock %}
+</main>
+</body></html>

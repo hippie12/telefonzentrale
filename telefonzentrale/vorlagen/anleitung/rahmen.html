@@ -1,0 +1,8 @@
+{% extends "basis.html" %}{% block titel %}{{ titel }} – Anleitung{% endblock %}
+{% block inhalt %}
+<div class="anleitung">
+<aside aria-label="Anleitung"><a href="/anleitung">📖 Alle Anleitungen</a>{% for s, t, _ in seiten %}<a href="/anleitung/{{ s }}{{ '?nr=' ~ nr if nr }}" {{ 'aria-current=page' if s == seite }}>{{ t }}</a>{% endfor %}
+{% if d.nebenstellen %}<form method="get" style="margin-top:1rem"><label for="nrw">Werte zeigen für</label><select id="nrw" name="nr">{% for n, x in d.nebenstellen | dictsort %}<option value="{{ n }}" {{ 'selected' if n == nr }}>{{ n }} {{ x.name }}</option>{% endfor %}</select> <button class="klein zweit">Zeigen</button></form>{% endif %}</aside>
+<article><h1>{{ titel }}</h1>{% block text %}{% endblock %}</article>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "basis.html" %}{% block titel %}Anmelden{% endblock %}
+{% block inhalt %}
+<div class="schmal karte">
+  <h1>☎ Telefonzentrale</h1>
+  <p class="unter">Verwaltung der Telefonanlage auf dem MX-Rechner</p>
+  {% if fehler %}<div class="hinweis fehler" role="alert">{{ fehler }}</div>{% endif %}
+  <form method="post">
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" name="passwort" autocomplete="current-password" required autofocus style="width:100%">
+    <p><button>Anmelden</button></p>
+  </form>
+  <p class="ruhig">Passwort vergessen? Auf dem MX-Rechner <code>sudo telefonzentrale-passwort</code> ausführen.</p>
+</div>
+{% endblock %}

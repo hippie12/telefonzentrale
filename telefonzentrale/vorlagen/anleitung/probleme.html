@@ -1,0 +1,14 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<table><thead><tr><th>Was passiert</th><th>Ursache und Lösung</th></tr></thead><tbody>
+<tr><td>Gerät meldet sich nicht an, „401“ oder „Anmeldung fehlgeschlagen“</td><td>Passwort oder Benutzername falsch. Unter <a href="/nebenstellen">Nebenstellen → Zugangsdaten</a> vergleichen. Unter <a href="/system">System</a> stehen fehlgeschlagene Versuche mit der Adresse des Geräts.</td></tr>
+<tr><td>„Zeitüberschreitung“ / „Server nicht erreichbar“</td><td>Server-Adresse falsch, Gerät nicht im Heimnetz (WLAN? VPN?), oder Transport nicht UDP.</td></tr>
+<tr><td>„404“ / „Benutzer nicht gefunden“ beim Wählen</td><td>Die Nummer gibt es nicht oder sie ist nicht erlaubt (z. B. Ortsnetz ohne Vorwahl). Nach draußen immer mit Vorwahl wählen.</td></tr>
+<tr><td>„Diese Nummer ist gesperrt“</td><td>Sondernummer oder Ausland – absichtlich gesperrt. Siehe <a href="/anleitung/funktionen">Funktionscodes</a>.</td></tr>
+<tr><td>Kein Ton oder nur in eine Richtung</td><td>Firewall am PC (privates Netzwerk erlauben), oder kein gemeinsamer Codec. Im Gerät G.711 A-law (PCMA) einschalten. Mit <kbd>91</kbd> testen.</td></tr>
+<tr><td>Handy klingelt nicht, wenn die App zu ist</td><td>Hintergrunddienst in Linphone einschalten, Akku-Optimierung für Linphone ausschalten.</td></tr>
+<tr><td>Telefon klingelt nie</td><td>„Nicht stören“ oder Rufumleitung an? Siehe Kennzeichen unter <a href="/nebenstellen">Nebenstellen</a>. Bei Anrufen von außen: Ist die Nebenstelle unter <a href="/verteilung">Anrufverteilung</a> ausgewählt? Nachtschaltung an?</td></tr>
+<tr><td>Anrufe nach draußen gehen nicht</td><td>Unter <a href="/">Übersicht</a> muss die Amtsleitung „verbunden“ zeigen. Sonst auf dem MX <code>sudo fritzbox-telefon-einrichten</code> erneut ausführen.</td></tr>
+<tr><td>Uhrzeit im Telefon falsch</td><td>Zeitserver <code>192.168.178.1</code> eintragen, Zeitzone Berlin.</td></tr>
+<tr><td>Weboberfläche zeigt „Asterisk nicht erreichbar“</td><td>Auf dem MX <code>sudo systemctl restart asterisk</code>, eine Minute warten.</td></tr>
+<tr><td>Passwort der Weboberfläche vergessen</td><td>Auf dem MX: <code>sudo telefonzentrale-passwort</code></td></tr></tbody></table>
+{% endblock %}

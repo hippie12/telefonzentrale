@@ -1,0 +1,20 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Die Telefonanlage läuft auf dem MX-Rechner (<code>{{ server_ip }}</code>) mit der Software <strong>Asterisk</strong>. Sie verbindet alle Telefone im Haus miteinander und über die FRITZ!Box mit dem normalen Telefonnetz.</p>
+<h3>Die wichtigsten Begriffe</h3><table class="werte"><tbody>
+<tr><td>Nebenstelle</td><td>eine interne Rufnummer (10–69). Mehrere Geräte können sich eine Nebenstelle teilen, z. B. Handy und PC.</td></tr>
+<tr><td>SIP</td><td>der Standard, über den Telefone mit der Anlage sprechen. Jedes Gerät, das „SIP“ kann, lässt sich anschließen.</td></tr>
+<tr><td>Softphone</td><td>ein Programm oder eine App, die ein Telefon nachbildet (z. B. Linphone, MicroSIP).</td></tr>
+<tr><td>Amtsleitung</td><td>die Verbindung nach draußen – hier über die FRITZ!Box.</td></tr>
+<tr><td>Registrieren</td><td>das Anmelden eines Telefons an der Anlage. Erst danach klingelt es.</td></tr></tbody></table>
+<h3>Was die Anlage kann</h3><ul>
+<li>Interne Gespräche zwischen Nebenstellen, kostenlos.</li>
+<li>Anrufe nach draußen über die FRITZ!Box – nur Festnetz, Handy, Notruf und 116er-Nummern. Teure Sondernummern (0900, 0137, 118xx …) und Ausland sind gesperrt.</li>
+<li>Anrufe von außen landen nach den Regeln unter <a href="/verteilung">Anrufverteilung</a>: klingeln lassen, Sprachmenü, Anrufbeantworter, Nachtschaltung mit Zeitplan.</li>
+<li>Anrufbeantworter für jede Nebenstelle, Nicht stören, Rufumleitung, Heranholen, Telefonbuch, Sperrliste.</li>
+<li>Verpasste Anrufe erscheinen zusätzlich in Home Assistant (Dashboard „Zuhause“).</li></ul>
+<h3 id="fritzbox">Verbindung zur FRITZ!Box</h3><ol>
+<li>In der FRITZ!Box: <em>Telefonie → Telefoniegeräte → Neues Gerät einrichten → Telefon (mit und ohne Schnurlos) → LAN/WLAN (IP-Telefon)</em>. Name z. B. „MX-Anlage“, Benutzername und Kennwort selbst wählen.</li>
+<li>Festlegen, über welche Rufnummer es nach draußen geht und auf welche Nummern es reagiert.</li>
+<li>Auf dem MX-Rechner im Terminal: <code>sudo fritzbox-telefon-einrichten</code> und Benutzername und Kennwort eingeben. Zum Schluss sollte „Registered“ erscheinen.</li></ol>
+<p class="ruhig">Tipp: FRITZ!Fon-Mobilteile bleiben an der FRITZ!Box. Sie erreichen die Anlage, indem sie die interne Nummer des IP-Telefons „MX-Anlage“ wählen (in der FRITZ!Box sichtbar, z. B. **620) – das kommt dann wie ein Anruf von außen an.</p>
+{% endblock %}

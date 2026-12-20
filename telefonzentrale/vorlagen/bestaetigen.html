@@ -1,0 +1,5 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}{% block titel %}{{ titel }}{% endblock %}
+{% block inhalt %}
+<div class="karte schmal"><h1>{{ titel }}</h1><p>{{ text }}</p>
+<form method="post" action="{{ ziel }}" class="aktionen">{{ csrf_feld() }}<button class="gefahr">{{ knopf }}</button><a class="knopf zweit" href="{{ zurueck }}">Abbrechen</a></form></div>
+{% endblock %}

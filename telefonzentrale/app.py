@@ -1,0 +1,631 @@
+"""Weboberfläche der Telefonzentrale."""
+import functools
+import hmac
+import os
+import re
+import secrets
+import time
+from datetime import datetime, timedelta
+
+from flask import Flask, abort, flash, g, redirect, render_template, request, send_file, session, url_for
+from werkzeug.security import check_password_hash
+
+from . import speicher as sp
+from .ami import Ami, AmiFehler
+
+KONFIG = {
+    "ami_geheimnis": os.environ.get("TZ_AMI", "/etc/telefonzentrale/ami.conf"),
+    "admin_hash": os.environ.get("TZ_ADMIN", "/etc/telefonzentrale/admin.hash"),
+    "schluessel": os.environ.get("TZ_SCHLUESSEL", "/var/lib/telefonzentrale/sitzungsschluessel"),
+    "server_ip": os.environ.get("TZ_SERVER", "192.168.178.155"),
+}
+LEERLAUF = timedelta(minutes=30)
+HOECHSTENS = timedelta(hours=8)
+
+app = Flask(__name__, template_folder="vorlagen", static_folder="statisch")
+
+
+def _schluessel():
+    p = KONFIG["schluessel"]
+    if not os.path.exists(p):
+        with open(os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+            f.write(secrets.token_bytes(32))
+    with open(p, "rb") as f:
+        return f.read()
+
+
+app.config.update(
+    SECRET_KEY=_schluessel(),
+    SESSION_COOKIE_NAME="__Host-telefonzentrale",
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Strict",
+    MAX_CONTENT_LENGTH=64 * 1024,
+)
+
+
+def ami():
+    return Ami(KONFIG["ami_geheimnis"])
+
+
+# ---------------------------------------------------------------------
+# Anmeldung, Sitzung, Schutz
+# ---------------------------------------------------------------------
+_fehlversuche = {}
+
+
+def _gesperrt(ip):
+    v = [t for t in _fehlversuche.get(ip, []) if t > time.time() - 600]
+    _fehlversuche[ip] = v
+    return len(v) >= 5
+
+
+@app.before_request
+def vorher():
+    g.nonce = secrets.token_urlsafe(12)
+    if request.endpoint in ("anmelden", "static"):
+        return
+    jetzt = datetime.now().timestamp()
+    if not session.get("angemeldet"):
+        return redirect(url_for("anmelden", weiter=request.path))
+    if jetzt - session.get("seit", 0) > HOECHSTENS.total_seconds() or \
+            jetzt - session.get("zuletzt", 0) > LEERLAUF.total_seconds():
+        session.clear()
+        flash("Sitzung abgelaufen. Bitte neu anmelden.")
+        return redirect(url_for("anmelden"))
+    session["zuletzt"] = jetzt
+    if request.method == "POST":
+        token = request.form.get("csrf", "")
+        if not hmac.compare_digest(token, session.get("csrf", "-")):
+            abort(400, "Formular abgelaufen. Bitte Seite neu laden.")
+
+
+@app.after_request
+def kopfzeilen(antwort):
+    antwort.headers["Content-Security-Policy"] = (
+        "default-src 'none'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
+        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+    antwort.headers["X-Content-Type-Options"] = "nosniff"
+    antwort.headers["Referrer-Policy"] = "same-origin"
+    antwort.headers["X-Frame-Options"] = "DENY"
+    antwort.headers["Cache-Control"] = "no-store"
+    return antwort
+
+
+@app.context_processor
+def fuer_vorlagen():
+    return {"csrf": session.get("csrf", ""), "server_ip": KONFIG["server_ip"], "jetzt": datetime.now()}
+
+
+@app.route("/anmelden", methods=["GET", "POST"])
+def anmelden():
+    fehler = None
+    if request.method == "POST":
+        ip = request.remote_addr or "?"
+        if _gesperrt(ip):
+            fehler = "Zu viele Fehlversuche. Bitte 10 Minuten warten."
+        else:
+            try:
+                with open(KONFIG["admin_hash"], encoding="utf-8") as f:
+                    h = f.read().strip()
+            except FileNotFoundError:
+                h = ""
+            if h and check_password_hash(h, request.form.get("passwort", "")):
+                session.clear()
+                t = datetime.now().timestamp()
+                session.update(angemeldet=True, seit=t, zuletzt=t, csrf=secrets.token_urlsafe(24))
+                weiter = request.args.get("weiter", "/")
+                if not re.fullmatch(r"/[A-Za-z0-9/_\-]*", weiter) or weiter.startswith("//"):
+                    weiter = "/"
+                return redirect(weiter)
+            _fehlversuche.setdefault(ip, []).append(time.time())
+            time.sleep(1)
+            fehler = "Passwort falsch." if h else "Es ist noch kein Passwort gesetzt (siehe Anleitung: sudo telefonzentrale-passwort)."
+    return render_template("anmelden.html", fehler=fehler)
+
+
+@app.post("/abmelden")
+def abmelden():
+    session.clear()
+    return redirect(url_for("anmelden"))
+
+
+def fehler_anzeigen(f):
+    @functools.wraps(f)
+    def huelle(*a, **k):
+        try:
+            return f(*a, **k)
+        except sp.Eingabefehler as e:
+            flash(str(e), "fehler")
+            return redirect(request.referrer if request.referrer and request.referrer.startswith(request.host_url) else "/")
+        except (AmiFehler, OSError) as e:
+            return render_template("fehler.html", meldung=f"Asterisk ist nicht erreichbar oder hat abgelehnt: {e}"), 503
+    return huelle
+
+
+def uebernehmen(d, meldung):
+    sp.speichern(d)
+    sp.erzeugen(d)
+    with ami() as a:
+        sp.neu_laden(a)
+    flash(meldung)
+
+
+# ---------------------------------------------------------------------
+# Übersicht
+# ---------------------------------------------------------------------
+def _kontakte(a):
+    erg = {}
+    for e in a.liste("PJSIPShowContacts"):
+        if e.get("Event") != "ContactList":
+            continue
+        aor = e.get("Aor") or e.get("ObjectName", "").split("/")[0]
+        uri = e.get("Uri", "")
+        ip = re.search(r"@([\d.]+)", uri)
+        erg.setdefault(aor, []).append({
+            "status": e.get("Status", ""), "geraet": e.get("UserAgent", ""),
+            "ip": ip.group(1) if ip else "", "rtt": e.get("RoundtripUsec", "")})
+    return erg
+
+
+@app.get("/")
+@fehler_anzeigen
+def uebersicht():
+    d = sp.laden()
+    with ami() as a:
+        status = a.aktion("CoreStatus")
+        einst = a.aktion("CoreSettings")
+        kontakte = _kontakte(a)
+        regs = a.liste("PJSIPShowRegistrationsOutbound")
+        kanaele = a.liste("CoreShowChannels")
+        nacht = "nacht" in a.db_familie("cfg")
+        dnd, cf = a.db_familie("dnd"), a.db_familie("cf")
+    amt = [{"name": r.get("ObjectName"), "status": r.get("Status", "?")} for r in regs
+           if r.get("Event") == "OutboundRegistrationDetail"]
+    gespraeche = {}
+    for k in kanaele:
+        lid = k.get("Linkedid") or k.get("Uniqueid")
+        gespraeche.setdefault(lid, []).append(k)
+    online = sum(1 for nr in d["nebenstellen"] if any(c["status"] != "Unreachable" for c in kontakte.get(nr, [])))
+    heute = datetime.now().date()
+    liste = sp.anrufliste(500)
+    verpasst = [x for x in liste if x["richtung"] == "ein" and x["zeit"] and x["zeit"].date() == heute and x["status"] != "ANSWER" and x["status"] != "GESPERRT"]
+    neue = {nr: sum(1 for m in sp.nachrichten(nr) if m["ordner"] == "INBOX") for nr in d["nebenstellen"] if d["nebenstellen"][nr].get("mailbox", True)}
+    return render_template("uebersicht.html", d=d, version=einst.get("AsteriskVersion", "?"),
+                           seit=f"{status.get('CoreStartupDate', '')} {status.get('CoreStartupTime', '')}",
+                           amt=amt, online=online, gespraeche=list(gespraeche.values()), nacht=nacht,
+                           verpasst=verpasst[:10], neue=neue, dnd=dnd, cf=cf, kontakte=kontakte,
+                           letzte=liste[:8])
+
+
+@app.post("/nacht")
+@fehler_anzeigen
+def nacht_umschalten():
+    with ami() as a:
+        if request.form.get("an") == "1":
+            a.db_setzen("cfg", "nacht", "1")
+            flash("Nachtschaltung ist eingeschaltet: Anrufe von außen gehen direkt auf den Anrufbeantworter.")
+        else:
+            a.db_loeschen("cfg", "nacht")
+            flash("Nachtschaltung ist ausgeschaltet.")
+    return redirect(request.form.get("zurueck") if request.form.get("zurueck") in ("/", "/verteilung") else "/")
+
+
+# ---------------------------------------------------------------------
+# Nebenstellen
+# ---------------------------------------------------------------------
+@app.get("/nebenstellen")
+@fehler_anzeigen
+def nebenstellen():
+    d = sp.laden()
+    with ami() as a:
+        kontakte = _kontakte(a)
+        dnd, cf = a.db_familie("dnd"), a.db_familie("cf")
+    frei = [str(n) for n in range(10, 70) if str(n) not in d["nebenstellen"] and str(n) not in sp.RESERVIERT]
+    return render_template("nebenstellen.html", d=d, kontakte=kontakte, dnd=dnd, cf=cf, frei=frei[:20])
+
+
+@app.post("/nebenstellen/neu")
+@fehler_anzeigen
+def nebenstelle_neu():
+    d = sp.laden()
+    nr = request.form.get("nr", "").strip()
+    if not sp.NEBENSTELLE.fullmatch(nr) or nr in sp.RESERVIERT:
+        raise sp.Eingabefehler("Nebenstellen sind zweistellig von 10 bis 69.")
+    if nr in d["nebenstellen"]:
+        raise sp.Eingabefehler(f"Die Nebenstelle {nr} gibt es schon.")
+    d["nebenstellen"][nr] = {"name": sp.sauberer_name(request.form.get("name")) or f"Nebenstelle {nr}",
+                             "passwort": sp.neues_passwort(), "pin_start": sp.neue_pin(),
+                             "mailbox": True, "max_geraete": 3}
+    uebernehmen(d, f"Nebenstelle {nr} ist angelegt. Die Zugangsdaten stehen unten.")
+    return redirect(url_for("zugang", nr=nr))
+
+
+def _nr_pruefen(d, nr):
+    if nr not in d["nebenstellen"]:
+        abort(404)
+
+
+@app.route("/nebenstellen/<nr>", methods=["GET", "POST"])
+@fehler_anzeigen
+def nebenstelle(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    n = d["nebenstellen"][nr]
+    if request.method == "POST":
+        n["name"] = sp.sauberer_name(request.form.get("name")) or f"Nebenstelle {nr}"
+        n["mailbox"] = request.form.get("mailbox") == "1"
+        try:
+            n["max_geraete"] = max(1, min(5, int(request.form.get("max_geraete", "3"))))
+        except ValueError:
+            raise sp.Eingabefehler("Anzahl Geräte bitte als Zahl von 1 bis 5.")
+        uebernehmen(d, f"Nebenstelle {nr} ist gespeichert.")
+        with ami() as a:
+            if request.form.get("dnd") == "1":
+                a.db_setzen("dnd", nr, "1")
+            else:
+                a.db_loeschen("dnd", nr)
+            if request.form.get("telsperre") == "1":
+                a.db_setzen("telsperre", nr, "1")
+            else:
+                a.db_loeschen("telsperre", nr)
+            ziel = request.form.get("umleitung", "").strip()
+            art = request.form.get("umleitung_art", "alle")
+            if art not in sp.UMLEITUNG_ARTEN:
+                art = "alle"
+            if ziel:
+                ziel = ziel if ziel in d["nebenstellen"] else sp.nummer_normal(ziel)
+                if ziel == nr:
+                    raise sp.Eingabefehler("Eine Nebenstelle kann nicht auf sich selbst umleiten.")
+                a.db_setzen("cf", nr, ziel)
+                a.db_setzen("cfart", nr, art)
+            else:
+                a.db_loeschen("cf", nr)
+                a.db_loeschen("cfart", nr)
+        return redirect(url_for("nebenstellen"))
+    with ami() as a:
+        dnd = nr in a.db_familie("dnd")
+        umleitung = a.db_familie("cf").get(nr, "")
+        umleitung_art = a.db_familie("cfart").get(nr, "alle")
+        telsperre = nr in a.db_familie("telsperre")
+    return render_template("nebenstelle.html", nr=nr, n=n, dnd=dnd, umleitung=umleitung,
+                           umleitung_art=umleitung_art, arten=sp.UMLEITUNG_ARTEN, telsperre=telsperre,
+                           begruessung=sp.hat_begruessung(nr))
+
+
+@app.get("/nebenstellen/<nr>/zugang")
+@fehler_anzeigen
+def zugang(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    return render_template("zugang.html", nr=nr, n=d["nebenstellen"][nr])
+
+
+@app.post("/nebenstellen/<nr>/neues-passwort")
+@fehler_anzeigen
+def neues_passwort(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    d["nebenstellen"][nr]["passwort"] = sp.neues_passwort()
+    uebernehmen(d, f"Neues Passwort für {nr}. Alle Geräte dieser Nebenstelle müssen es jetzt neu eintragen.")
+    return redirect(url_for("zugang", nr=nr))
+
+
+@app.route("/nebenstellen/<nr>/loeschen", methods=["GET", "POST"])
+@fehler_anzeigen
+def nebenstelle_loeschen(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    if request.method == "GET":
+        return render_template("bestaetigen.html", titel=f"Nebenstelle {nr} löschen?",
+                               text=f"„{d['nebenstellen'][nr]['name']}“ wird entfernt. Angemeldete Geräte verlieren sofort die Verbindung. "
+                                    "Nachrichten auf dem Anrufbeantworter bleiben auf dem Server erhalten.",
+                               knopf="Endgültig löschen", ziel=url_for("nebenstelle_loeschen", nr=nr),
+                               zurueck=url_for("nebenstelle", nr=nr))
+    del d["nebenstellen"][nr]
+    d["eingang"]["ziele"] = [z for z in d["eingang"]["ziele"] if z != nr]
+    if d["eingang"]["mailbox"] == nr:
+        d["eingang"]["mailbox"] = ""
+    d["menue"]["tasten"] = {t: z for t, z in d["menue"]["tasten"].items() if z != nr}
+    uebernehmen(d, f"Nebenstelle {nr} ist gelöscht.")
+    with ami() as a:
+        for fam in ("dnd", "cf", "cfart", "telsperre"):
+            a.db_loeschen(fam, nr)
+    return redirect(url_for("nebenstellen"))
+
+
+# ---------------------------------------------------------------------
+# Anrufverteilung, Zeitplan, Sprachmenü
+# ---------------------------------------------------------------------
+@app.route("/verteilung", methods=["GET", "POST"])
+@fehler_anzeigen
+def verteilung():
+    d = sp.laden()
+    if request.method == "POST":
+        e = d["eingang"]
+        e["ziele"] = [z for z in request.form.getlist("ziele") if z in d["nebenstellen"]]
+        e["danach"] = "menue" if request.form.get("danach") == "menue" else "mailbox"
+        mb = request.form.get("mailbox", "")
+        e["mailbox"] = mb if mb in d["nebenstellen"] else ""
+        try:
+            e["zeit"] = max(5, min(120, int(request.form.get("zeit", "25"))))
+            d["intern"]["klingelzeit"] = max(5, min(120, int(request.form.get("klingelzeit", "25"))))
+        except ValueError:
+            raise sp.Eingabefehler("Klingeldauer bitte in Sekunden (5 bis 120).")
+        zp = d["zeitplan"]
+        zp["aktiv"] = request.form.get("zeitplan") == "1"
+        for tag, name in sp.TAGE:
+            if request.form.get(f"{tag}_an") == "1":
+                von, bis = request.form.get(f"{tag}_von", ""), request.form.get(f"{tag}_bis", "")
+                if not (sp.zeit_ok(von) and sp.zeit_ok(bis) and von < bis):
+                    raise sp.Eingabefehler(f"{name}: Zeiten bitte als hh:mm, „von“ vor „bis“.")
+                zp["tage"][tag] = [von, bis]
+            else:
+                zp["tage"][tag] = None
+        if not e["ziele"]:
+            flash("Hinweis: Es ist keine Nebenstelle ausgewählt – Anrufe von außen gehen direkt weiter.", "fehler")
+        uebernehmen(d, "Anrufverteilung ist gespeichert.")
+        return redirect(url_for("verteilung"))
+    with ami() as a:
+        nacht = "nacht" in a.db_familie("cfg")
+    return render_template("verteilung.html", d=d, tage=sp.TAGE, nacht=nacht)
+
+
+@app.route("/sprachmenue", methods=["GET", "POST"])
+@fehler_anzeigen
+def sprachmenue():
+    d = sp.laden()
+    if request.method == "POST":
+        tasten = {}
+        for t in "0123456789":
+            z = request.form.get(f"taste_{t}", "")
+            if z in d["nebenstellen"] or z in ("mailbox", "alle"):
+                tasten[t] = z
+        d["menue"]["tasten"] = tasten
+        try:
+            d["menue"]["runden"] = max(1, min(5, int(request.form.get("runden", "2"))))
+        except ValueError:
+            pass
+        text = request.form.get("text", "").strip()
+        stimme = request.form.get("stimme", "")
+        if stimme in ("", "standard") or not sp.stimme_ok(stimme):
+            d["ansage_stimmen"].pop("menue", None)
+        else:
+            d["ansage_stimmen"]["menue"] = stimme
+        if text and (text != d["ansagen"].get("menue") or request.form.get("neu") == "1"):
+            hinten = sp.ansage_erzeugen("menue", text, d["ansage_stimmen"].get("menue", d["stimme"]))
+            d["ansagen"]["menue"] = " ".join(text.split())
+            if hinten:
+                flash("Die Ansage wird im Hintergrund erzeugt (2–5 Minuten). Bis dahin gilt die alte.")
+        uebernehmen(d, "Sprachmenü ist gespeichert. Zum Anhören die 90 anrufen.")
+        return redirect(url_for("sprachmenue"))
+    return render_template("sprachmenue.html", d=d, stimmen=sp.stimmen(),
+                           laeuft=sp.laeuft(os.path.join(sp.PFADE["ansagen"], "menue")))
+
+
+# ---------------------------------------------------------------------
+# Telefonbuch und Sperrliste (in der Asterisk-Datenbank)
+# ---------------------------------------------------------------------
+def _db_liste(familie, vorlage, titel):
+    @fehler_anzeigen
+    def ansicht():
+        if request.method == "POST":
+            with ami() as a:
+                if request.form.get("aktion") == "loeschen":
+                    a.db_loeschen(familie, sp.nummer_normal(request.form.get("nummer")))
+                    flash("Eintrag entfernt.")
+                else:
+                    nummer = sp.nummer_normal(request.form.get("nummer"))
+                    name = sp.sauberer_name(request.form.get("name")) or ("gesperrt" if familie == "sperre" else "")
+                    if not name:
+                        raise sp.Eingabefehler("Bitte einen Namen eingeben.")
+                    a.db_setzen(familie, nummer, name)
+                    flash(f"{titel}: {nummer} gespeichert.")
+            return redirect(request.path)
+        with ami() as a:
+            eintraege = sorted(a.db_familie(familie).items(), key=lambda x: x[1].lower())
+        return render_template(vorlage, eintraege=eintraege)
+    return ansicht
+
+
+app.add_url_rule("/telefonbuch", "telefonbuch", _db_liste("telefonbuch", "telefonbuch.html", "Telefonbuch"), methods=["GET", "POST"])
+app.add_url_rule("/sperrliste", "sperrliste", _db_liste("sperre", "sperrliste.html", "Sperrliste"), methods=["GET", "POST"])
+
+
+# ---------------------------------------------------------------------
+# Anrufliste
+# ---------------------------------------------------------------------
+@app.get("/anrufliste")
+@fehler_anzeigen
+def anrufliste():
+    d = sp.laden()
+    with ami() as a:
+        buch = a.db_familie("telefonbuch")
+    filter_ = request.args.get("filter", "")
+    liste = sp.anrufliste(1000)
+    if filter_ == "verpasst":
+        liste = [x for x in liste if x["richtung"] == "ein" and x["status"] not in ("ANSWER", "GESPERRT")]
+    elif filter_ in ("ein", "aus", "intern"):
+        liste = [x for x in liste if x["richtung"] == filter_]
+    namen = {nr: n["name"] for nr, n in d["nebenstellen"].items()}
+    return render_template("anrufliste.html", liste=liste[:300], buch=buch, namen=namen, filter=filter_)
+
+
+# ---------------------------------------------------------------------
+# Anrufbeantworter
+# ---------------------------------------------------------------------
+@app.get("/anrufbeantworter")
+@fehler_anzeigen
+def anrufbeantworter():
+    d = sp.laden()
+    boxen = [(nr, n, sp.nachrichten(nr), sp.hat_begruessung(nr)) for nr, n in sorted(d["nebenstellen"].items()) if n.get("mailbox", True)]
+    return render_template("anrufbeantworter.html", boxen=boxen, stimmen=sp.stimmen(), standard=d["stimme"])
+
+
+@app.get("/anrufbeantworter/<nr>/<ordner>/<nid>.wav")
+def nachricht_anhoeren(nr, ordner, nid):
+    try:
+        p = sp.nachricht_pfad(nr, ordner, nid)
+    except sp.Eingabefehler:
+        abort(404)
+    if not os.path.exists(p):
+        abort(404)
+    return send_file(p, mimetype="audio/wav", download_name=f"nachricht-{nr}-{nid}.wav")
+
+
+@app.post("/anrufbeantworter/<nr>/<ordner>/<nid>/loeschen")
+@fehler_anzeigen
+def nachricht_loeschen(nr, ordner, nid):
+    sp.nachricht_loeschen(nr, ordner, nid)
+    with ami() as a:
+        a.aktion("VoicemailRefresh", Context="intern", Mailbox=nr)
+    flash("Nachricht gelöscht.")
+    return redirect(url_for("anrufbeantworter") + f"#box-{nr}")
+
+
+@app.post("/anrufbeantworter/<nr>/begruessung")
+@fehler_anzeigen
+def begruessung(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    if request.form.get("aktion") == "loeschen":
+        sp.begruessung_loeschen(nr)
+        flash("Eigene Begrüßung entfernt – es gilt wieder die Standardansage.")
+    else:
+        stimme = request.form.get("stimme", "")
+        if not sp.stimme_ok(stimme):
+            stimme = d["stimme"]
+        if sp.begruessung_setzen(nr, request.form.get("text", ""), stimme):
+            flash(f"Die Begrüßung für {nr} wird im Hintergrund erzeugt (2–5 Minuten).")
+        else:
+            flash(f"Begrüßung für {nr} ist gespeichert.")
+    return redirect(url_for("anrufbeantworter") + f"#box-{nr}")
+
+
+# ---------------------------------------------------------------------
+# Ansagen
+# ---------------------------------------------------------------------
+@app.route("/ansagen", methods=["GET", "POST"])
+@fehler_anzeigen
+def ansagen():
+    d = sp.laden()
+    if request.method == "POST":
+        if request.form.get("aktion") in ("stimme", "alle"):
+            stimme = request.form.get("stimme", "")
+            if not sp.stimme_ok(stimme):
+                raise sp.Eingabefehler("Diese Stimme gibt es nicht.")
+            d["stimme"] = stimme
+            sp.speichern(d)
+            if request.form.get("aktion") == "alle":
+                hinten = False
+                for name in sp.STANDARD_ANSAGEN:
+                    if name not in d["ansage_stimmen"]:
+                        hinten = sp.ansage_erzeugen(name, d["ansagen"][name], stimme) or hinten
+                flash("Alle Ansagen werden nacheinander im Hintergrund erzeugt – das dauert eine Weile." if hinten
+                      else "Alle Ansagen sind mit der neuen Stimme erzeugt.")
+            else:
+                flash("Standardstimme gespeichert. Sie gilt für neu erzeugte Ansagen.")
+            return redirect(url_for("ansagen"))
+        name = request.form.get("name", "")
+        if name not in sp.STANDARD_ANSAGEN:
+            abort(400)
+        stimme = request.form.get("stimme", "")
+        if stimme in ("", "standard") or not sp.stimme_ok(stimme):
+            d["ansage_stimmen"].pop(name, None)
+        else:
+            d["ansage_stimmen"][name] = stimme
+        text = sp.STANDARD_ANSAGEN[name] if request.form.get("aktion") == "standard" else request.form.get("text", "")
+        hinten = sp.ansage_erzeugen(name, text, d["ansage_stimmen"].get(name, d["stimme"]))
+        d["ansagen"][name] = " ".join(text.split())
+        sp.speichern(d)
+        flash(f"„{sp.ANSAGE_TITEL[name]}“ wird im Hintergrund erzeugt (2–5 Minuten)." if hinten
+              else f"Ansage „{sp.ANSAGE_TITEL[name]}“ ist neu erzeugt.")
+        return redirect(url_for("ansagen") + f"#{name}")
+    laufend = {n for n in sp.STANDARD_ANSAGEN if sp.laeuft(os.path.join(sp.PFADE["ansagen"], n))}
+    return render_template("ansagen.html", d=d, titel=sp.ANSAGE_TITEL, stimmen=sp.stimmen(), laufend=laufend)
+
+
+@app.get("/ansagen/<name>.wav")
+def ansage_anhoeren(name):
+    if name not in sp.STANDARD_ANSAGEN:
+        abort(404)
+    p = os.path.join(sp.PFADE["ansagen"], name + ".wav16")
+    if not os.path.exists(p):
+        p = p[:-2]
+    if not os.path.exists(p):
+        abort(404)
+    return send_file(p, mimetype="audio/wav", max_age=0, download_name=f"{name}.wav")
+
+
+# ---------------------------------------------------------------------
+# System
+# ---------------------------------------------------------------------
+def _letzte_zeilen(pfad, n):
+    try:
+        with open(pfad, encoding="utf-8", errors="replace") as f:
+            return f.readlines()[-n:]
+    except (FileNotFoundError, PermissionError):
+        return []
+
+
+@app.get("/system")
+@fehler_anzeigen
+def system():
+    with ami() as a:
+        einst = a.aktion("CoreSettings")
+        status = a.aktion("CoreStatus")
+        regs = [r for r in a.liste("PJSIPShowRegistrationsOutbound") if r.get("Event") == "OutboundRegistrationDetail"]
+    sicherheit = []
+    for z in _letzte_zeilen(sp.PFADE["sicherheitslog"], 400):
+        if any(s in z for s in ("InvalidPassword", "InvalidAccountID", "ChallengeResponseFailed", "FailedACL")):
+            m = re.search(r"^\[([^\]]+)\].*SecurityEvent=\"(\w+)\".*?AccountID=\"([^\"]*)\".*RemoteAddress=\"[^/]*/[^/]*/([^/\"]+)", z)
+            if m:
+                sicherheit.append({"zeit": m.group(1), "art": m.group(2), "konto": m.group(3), "von": m.group(4)})
+    return render_template("system.html", einst=einst, status=status, regs=regs,
+                           update=_letzte_zeilen(sp.PFADE["updatelog"], 5), sicherheit=sicherheit[-30:][::-1])
+
+
+@app.post("/system/neu-laden")
+@fehler_anzeigen
+def system_neu_laden():
+    d = sp.laden()
+    uebernehmen(d, "Konfiguration neu erzeugt und Asterisk neu geladen.")
+    return redirect(url_for("system"))
+
+
+# ---------------------------------------------------------------------
+# Anleitung
+# ---------------------------------------------------------------------
+ANLEITUNGEN = [
+    ("erste-schritte", "Erste Schritte", "So funktioniert die Anlage"),
+    ("linphone-handy", "Linphone (Android, iPhone)", "Kostenlose App fürs Handy"),
+    ("linphone-pc", "Linphone (Windows, Linux)", "Kostenloses Programm für den Rechner"),
+    ("microsip", "MicroSIP (Windows)", "Kleines, schnelles Softphone für Windows"),
+    ("gnome-calls", "GNOME Anrufe (Linux)", "Eingebaute Telefon-App vieler Linux-Desktops"),
+    ("openscape", "OpenScape Desk Phone (SIP)", "Tischtelefone von Siemens/Unify/Mitel"),
+    ("tischtelefone", "Andere SIP-Tischtelefone", "Yealink, Snom, Grandstream, Gigaset"),
+    ("funktionen", "Funktionscodes", "Was man am Telefon eintippen kann"),
+    ("unterwegs", "Von unterwegs telefonieren", "Über die VPN-Verbindung der FRITZ!Box"),
+    ("probleme", "Wenn etwas nicht klappt", "Häufige Fehler und ihre Lösung"),
+    ("dateien", "Dateien auf dem MX", "Wo Einstellungen, Daten und Protokolle liegen"),
+]
+
+
+@app.get("/anleitung")
+@app.get("/anleitung/<seite>")
+def anleitung(seite=None):
+    d = sp.laden()
+    nr = request.args.get("nr", "")
+    if nr not in d["nebenstellen"]:
+        nr = next(iter(sorted(d["nebenstellen"])), "10")
+    if seite is None:
+        return render_template("anleitung/index.html", seiten=ANLEITUNGEN, d=d)
+    if seite not in {s for s, _, _ in ANLEITUNGEN}:
+        abort(404)
+    titel = next(t for s, t, _ in ANLEITUNGEN if s == seite)
+    return render_template(f"anleitung/{seite}.html", seiten=ANLEITUNGEN, seite=seite, titel=titel, d=d, nr=nr)
+
+
+@app.errorhandler(404)
+def nicht_gefunden(_):
+    return render_template("fehler.html", meldung="Diese Seite gibt es nicht."), 404

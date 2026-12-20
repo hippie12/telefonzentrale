@@ -1,0 +1,15 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p><strong>Linphone</strong> ist eine kostenlose, quelloffene App für Android und iPhone. Sie kommt ohne Konto bei einem Anbieter aus.</p>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Einrichten</h3><ol>
+<li>Linphone aus dem Play Store bzw. App Store installieren und öffnen.</li>
+<li>Den Assistenten bis zur Kontoauswahl durchklicken und <strong>„SIP-Konto verwenden“</strong> (bzw. „Use SIP account“) wählen – <em>nicht</em> „Linphone-Konto erstellen“.</li>
+<li>Eintragen: Benutzername <code>{{ nr }}</code>, Passwort, Domain <code>{{ server_ip }}</code>, Transport <strong>UDP</strong>. Anzeigename beliebig.</li>
+<li>Speichern. Oben links sollte ein grüner Punkt erscheinen: angemeldet.</li>
+<li>Test: <kbd>91</kbd> anrufen (Echotest).</li></ol>
+<h3>Wichtig für Handys</h3><ul>
+<li><strong>Nur im Heim-WLAN:</strong> Die Anlage ist aus dem Internet nicht erreichbar. Unterwegs geht es über die VPN-Verbindung der FRITZ!Box – siehe <a href="/anleitung/unterwegs">Von unterwegs telefonieren</a>.</li>
+<li><strong>Im Hintergrund laufen lassen:</strong> In den Linphone-Einstellungen „Dienst im Hintergrund“ bzw. „Keep alive“ einschalten und in den Android-Akkueinstellungen Linphone von der Akku-Optimierung ausnehmen. Sonst klingelt das Handy nicht, wenn die App geschlossen ist.</li>
+<li><strong>iPhone:</strong> iOS beendet Apps im Hintergrund streng. Eingehende Anrufe klappen zuverlässig nur, solange Linphone geöffnet ist.</li>
+<li>Kontakte im Adressbuch mit +49 funktionieren – die Anlage wandelt sie automatisch um.</li></ul>
+{% endblock %}

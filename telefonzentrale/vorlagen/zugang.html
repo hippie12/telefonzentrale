@@ -1,0 +1,21 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Zugangsdaten {{ nr }}{% endblock %}
+{% block inhalt %}
+<h1>Zugangsdaten für Nebenstelle {{ nr }}</h1><p class="unter">{{ n.name }} – diese Werte trägst du im Telefon oder in der App ein.</p>
+<div class="hinweis warn">Geheim halten: Wer diese Daten hat, kann über deine Leitung telefonieren. Nicht per Mail oder Messenger verschicken.</div>
+<div class="karte"><table class="werte"><tbody>
+<tr><td>SIP-Server / Domain / Registrar</td><td><span class="geheim">{{ server_ip }}</span></td></tr>
+<tr><td>Port</td><td><span class="geheim">5060</span></td></tr>
+<tr><td>Transport</td><td><span class="geheim">UDP</span></td></tr>
+<tr><td>Benutzername / Rufnummer / Auth-ID</td><td><span class="geheim">{{ nr }}</span></td></tr>
+<tr><td>Passwort</td><td><span class="geheim">{{ n.passwort }}</span></td></tr>
+<tr><td>Anrufbeantworter (Nummer 80) – Start-PIN</td><td><span class="geheim">{{ n.pin_start }}</span><p class="hilfetext">Gilt, bis sie am Telefon geändert wurde (80 → Taste 0 → 5).</p></td></tr>
+</tbody></table></div>
+<div class="karte"><h2>Anleitung für dein Gerät</h2><div class="aktionen">
+<a class="knopf zweit" href="/anleitung/linphone-handy?nr={{ nr }}">Handy (Linphone)</a><a class="knopf zweit" href="/anleitung/linphone-pc?nr={{ nr }}">PC (Linphone)</a>
+<a class="knopf zweit" href="/anleitung/microsip?nr={{ nr }}">Windows (MicroSIP)</a><a class="knopf zweit" href="/anleitung/gnome-calls?nr={{ nr }}">Linux (GNOME Anrufe)</a>
+<a class="knopf zweit" href="/anleitung/openscape?nr={{ nr }}">OpenScape-Tischtelefon</a><a class="knopf zweit" href="/anleitung/tischtelefone?nr={{ nr }}">Andere Tischtelefone</a></div></div>
+<div class="karte"><h2>Passwort ändern</h2><p>Falls das Passwort in falsche Hände geraten ist: neues erzeugen. Danach müssen alle Geräte dieser Nebenstelle es neu eintragen.</p>
+<form method="post" action="/nebenstellen/{{ nr }}/neues-passwort">{{ csrf_feld() }}<button class="zweit">Neues Passwort erzeugen</button></form></div>
+<p><a href="/nebenstellen">Zurück zu den Nebenstellen</a></p>
+{% endblock %}

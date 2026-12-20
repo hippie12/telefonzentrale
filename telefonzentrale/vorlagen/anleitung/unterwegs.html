@@ -1,0 +1,12 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Die Anlage ist absichtlich <strong>nicht aus dem Internet erreichbar</strong> – offene Telefonanlagen werden sonst schnell von Betrügern für teure Anrufe missbraucht. Von unterwegs geht es trotzdem: über die <strong>VPN-Verbindung der FRITZ!Box</strong> (WireGuard). Das Handy ist dann so, als wäre es zu Hause im WLAN.</p>
+<h3>Einmal einrichten</h3><ol>
+<li>FRITZ!Box: <em>Internet → Freigaben → VPN (WireGuard) → VPN-Verbindung hinzufügen → „Einzelgerät verbinden“</em>. Namen vergeben, z. B. „Handy Telefon“.</li>
+<li>Die FRITZ!Box zeigt einen QR-Code.</li>
+<li>Auf dem Handy die App <strong>WireGuard</strong> installieren, „+“ → „QR-Code scannen“.</li>
+<li>Unterwegs WireGuard einschalten – Linphone meldet sich danach wieder an.</li></ol>
+<h3>Gut zu wissen</h3><ul>
+<li>Ein Gespräch braucht etwa 0,1 MB pro Minute (G.711 etwas mehr). Im Mobilfunk mit gutem Empfang klappt das gut.</li>
+<li>Im Heim-WLAN WireGuard ausschalten oder die Ausnahme „im Heimnetz nicht verbinden“ nutzen.</li>
+<li>Bitte keine Portfreigabe für 5060 in der FRITZ!Box einrichten.</li></ul>
+{% endblock %}

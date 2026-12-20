@@ -1,0 +1,14 @@
+{% extends "basis.html" %}{% from "teile.html" import dauer with context %}
+{% block titel %}Anrufliste{% endblock %}
+{% block inhalt %}
+<h1>Anrufliste</h1><p class="unter">Die letzten Anrufe, neueste zuerst.</p>
+<p class="aktionen">{% for f, n in [('', 'Alle'), ('verpasst', 'Verpasst'), ('ein', 'Eingehend'), ('aus', 'Ausgehend'), ('intern', 'Intern')] %}<a class="knopf klein {{ '' if filter == f else 'zweit' }}" href="?filter={{ f }}">{{ n }}</a>{% endfor %}</p>
+<div class="karte"><table><thead><tr><th>Zeit</th><th>Richtung</th><th>Von</th><th>An</th><th>Ergebnis</th><th>Dauer</th></tr></thead><tbody>
+{% for a in liste %}<tr>
+<td>{{ a.zeit.strftime('%d.%m.%Y %H:%M') if a.zeit }}</td>
+<td>{{ {'ein': '↙ eingehend', 'aus': '↗ ausgehend', 'intern': '↔ intern'}[a.richtung] | default(a.richtung) }}</td>
+<td>{{ buch.get(a.von) or namen.get(a.von) or a.name or a.von or 'unbekannt' }}{% if (buch.get(a.von) or namen.get(a.von) or a.name) and a.von %} <span class="ruhig">{{ a.von }}</span>{% endif %}</td>
+<td>{{ namen.get(a.ziel) or buch.get(a.ziel) or a.ziel }}{% if a.angenommen and a.angenommen != a.ziel %} <span class="ruhig">(an {{ a.angenommen }})</span>{% endif %}</td>
+<td class="{{ 'rot' if a.richtung == 'ein' and a.status not in ('ANSWER',) }}">{{ a.status_text }}</td><td>{{ dauer(a.dauer) }}</td></tr>
+{% else %}<tr><td colspan="6" class="ruhig">Keine Anrufe.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

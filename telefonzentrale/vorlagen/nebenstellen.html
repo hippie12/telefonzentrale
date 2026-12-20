@@ -1,0 +1,27 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld, status_punkt with context %}
+{% block titel %}Nebenstellen{% endblock %}
+{% block inhalt %}
+<h1>Nebenstellen</h1><p class="unter">Jede Nebenstelle ist eine interne Rufnummer. Bis zu fünf Geräte (Handy, PC, Tischtelefon) können sich dieselbe Nummer teilen.</p>
+<div class="karte"><table><thead><tr><th>Nr.</th><th>Name</th><th>Status</th><th>Geräte</th><th>Funktionen</th><th></th></tr></thead><tbody>
+{% for nr, n in d.nebenstellen | dictsort %}{% set ks = kontakte.get(nr, []) %}
+<tr><td><strong>{{ nr }}</strong></td><td>{{ n.name }}</td><td>{{ status_punkt(ks) }}</td>
+<td class="ruhig">{% for k in ks %}{{ k.geraet or 'Gerät' }}{% if k.ip %} ({{ k.ip }}){% endif %}{% if not loop.last %}<br>{% endif %}{% else %}–{% endfor %}</td>
+<td>{% if nr in dnd %}<span class="marke-klein warn">Anrufschutz</span> {% endif %}{% if nr in cf %}<span class="marke-klein warn">→ {{ cf[nr] }}</span> {% endif %}{% if not n.mailbox %}<span class="marke-klein">ohne Anrufbeantworter</span>{% endif %}</td>
+<td class="aktionen"><a class="knopf klein zweit" href="/nebenstellen/{{ nr }}">Bearbeiten</a><a class="knopf klein zweit" href="/nebenstellen/{{ nr }}/zugang">Zugangsdaten</a></td></tr>
+{% endfor %}</tbody></table></div>
+<div class="karte"><h2>Neue Nebenstelle</h2>
+<form method="post" action="/nebenstellen/neu" class="zeile">{{ csrf_feld() }}
+<label class="inline">Nummer <select name="nr">{% for f in frei %}<option>{{ f }}</option>{% endfor %}</select></label>
+<label class="inline">Name <input type="text" name="name" maxlength="40" placeholder="z. B. Küche, Büro, Handy" required></label>
+<button>Anlegen</button></form>
+<p class="hilfetext">Passwort und Anrufbeantworter-PIN werden zufällig erzeugt. Danach zeigt die Seite die Zugangsdaten zum Einrichten des Geräts.</p></div>
+<div class="karte"><h2>Besondere Nummern</h2><table class="werte"><tbody>
+<tr><td>70</td><td>Sammelruf: alle Nebenstellen gleichzeitig</td></tr>
+<tr><td>80 / 81</td><td>eigenen / beliebigen Anrufbeantworter abhören</td></tr>
+<tr><td>90 · 91 · 92</td><td>Sprachmenü testen · Echotest · Zeitansage</td></tr>
+<tr><td>*97 / #97</td><td>Anrufschutz ein / aus</td></tr>
+<tr><td>*11 · *12 · *13 + Ziel / #1</td><td>Umleitung (alle · externe · interne Anrufe) ein / aus</td></tr>
+<tr><td>*57 · *59 + Nr.</td><td>Übernahme: Gruppe · gezielt</td></tr></tbody></table>
+<p class="hilfetext">Die Kennzahlen entsprechen der OpenScape Business.</p>
+<p><a href="/anleitung/funktionen">Alle Funktionscodes</a></p></div>
+{% endblock %}

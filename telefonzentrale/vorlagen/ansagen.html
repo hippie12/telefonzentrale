@@ -1,0 +1,20 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Ansagen{% endblock %}
+{% macro stimmwahl(name, aktuell, mit_standard=true) %}<select name="{{ name }}" aria-label="Stimme">
+{% if mit_standard %}<option value="standard">Standardstimme</option>{% endif %}
+{% for k, n, langsam in stimmen %}<option value="{{ k }}" {{ 'selected' if k == aktuell }}>{{ n }}</option>{% endfor %}</select>{% endmacro %}
+{% block inhalt %}
+<h1>Ansagen</h1><p class="unter">Texte ändern und vorlesen lassen. Die Änderung gilt sofort für alle Anrufe.</p>
+<div class="karte"><h2>Stimme</h2>
+<form method="post" class="zeile">{{ csrf_feld() }}{{ stimmwahl('stimme', d.stimme, false) }}
+<button name="aktion" value="stimme" class="zweit">Als Standard speichern</button><button name="aktion" value="alle">Standard speichern und alle Ansagen neu erzeugen</button></form>
+<p class="hilfetext"><strong>Piper</strong> klingt natürlich und braucht nur Sekunden. <strong>Coqui XTTS</strong> klingt am natürlichsten, braucht auf dem MX aber 2–5 Minuten je Ansage und läuft im Hintergrund. <strong>Pico</strong> ist die einfache Computerstimme. Jede Ansage kann auch eine eigene Stimme haben.</p></div>
+{% if laufend %}<div class="hinweis warn">Wird gerade im Hintergrund erzeugt: {% for n in laufend %}{{ titel[n] }}{% if not loop.last %}, {% endif %}{% endfor %}. Seite später neu laden.</div>{% endif %}
+{% for name, titel_ in titel.items() %}
+<div class="karte" id="{{ name }}"><h2>{{ titel_ }}{% if name in laufend %} <span class="marke-klein warn">wird erzeugt …</span>{% endif %}</h2>
+<form method="post">{{ csrf_feld() }}<input type="hidden" name="name" value="{{ name }}">
+<textarea name="text" maxlength="600" aria-label="Text: {{ titel_ }}">{{ d.ansagen.get(name, '') }}</textarea>
+<p class="aktionen"><audio controls preload="none" src="/ansagen/{{ name }}.wav"></audio>{{ stimmwahl('stimme', d.ansage_stimmen.get(name, 'standard')) }}
+<button name="aktion" value="speichern">Neu erzeugen</button><button class="zweit" name="aktion" value="standard">Standardtext</button></p></form></div>
+{% endfor %}
+{% endblock %}

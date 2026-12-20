@@ -1,0 +1,21 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Nebenstelle {{ nr }}{% endblock %}
+{% block inhalt %}
+<div class="titel"><div><h1>Nebenstelle {{ nr }}</h1><p class="unter">{{ n.name }}</p></div>
+<div class="aktionen"><a class="knopf zweit" href="/nebenstellen/{{ nr }}/zugang">Zugangsdaten anzeigen</a><a class="knopf zweit" href="/nebenstellen/{{ nr }}/loeschen">Löschen</a></div></div>
+<form method="post" class="karte">{{ csrf_feld() }}
+<div class="feld"><label for="name">Name</label><input id="name" type="text" name="name" value="{{ n.name }}" maxlength="40">
+<p class="hilfetext">Wird bei internen Anrufen auf dem anderen Telefon angezeigt.</p></div>
+<div class="feld"><label class="inline"><input type="checkbox" name="mailbox" value="1" {{ 'checked' if n.mailbox }}> Anrufbeantworter einschalten</label></div>
+<div class="feld"><label class="inline"><input type="checkbox" name="dnd" value="1" {{ 'checked' if dnd }}> Anrufschutz (nicht stören)</label>
+<p class="hilfetext">Klingelt nicht; Anrufer landen auf dem Anrufbeantworter. Am Telefon: <kbd>*97</kbd> ein, <kbd>#97</kbd> aus.</p></div>
+<div class="feld"><label for="um">Rufumleitung zu</label><input id="um" type="text" name="umleitung" value="{{ umleitung }}" placeholder="leer = keine Umleitung" maxlength="20">
+<select name="umleitung_art" aria-label="Welche Anrufe umleiten">{% for k, t in arten.items() %}<option value="{{ k }}" {{ 'selected' if k == umleitung_art }}>{{ t }}</option>{% endfor %}</select>
+<p class="hilfetext">Andere Nebenstelle (z. B. 11) oder Telefonnummer (z. B. 0170…). Nach draußen gelten dieselben Sperren wie beim Wählen. Am Telefon: <kbd>*11</kbd> (alle), <kbd>*12</kbd> (nur externe) oder <kbd>*13</kbd> (nur interne) + Ziel, <kbd>#1</kbd> aus.</p></div>
+<div class="feld"><label class="inline"><input type="checkbox" name="telsperre" value="1" {{ 'checked' if telsperre }}> Telefon gesperrt</label>
+<p class="hilfetext">Nach draußen nur Notrufe; intern geht alles. Am Telefon: <kbd>*66</kbd> sperren, <kbd>#66</kbd> + Anrufbeantworter-PIN entsperren.</p></div>
+<div class="feld"><label for="mg">Höchstens so viele Geräte gleichzeitig</label><input id="mg" type="number" name="max_geraete" min="1" max="5" value="{{ n.max_geraete or 3 }}"></div>
+<button>Speichern</button> <a href="/nebenstellen">Zurück</a>
+</form>
+<div class="karte"><h2>Anrufbeantworter</h2><p>{% if begruessung %}Eigene Begrüßung ist eingerichtet.{% else %}Es gilt die Standardansage.{% endif %} Nachrichten und Begrüßung verwaltest du unter <a href="/anrufbeantworter#box-{{ nr }}">Anrufbeantworter</a>.</p></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p><strong>MicroSIP</strong> ist ein kleines, kostenloses und quelloffenes Softphone nur für Windows. Gut für ältere Rechner.</p>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Einrichten</h3><ol>
+<li>Von <code>microsip.org</code> herunterladen und installieren (oder die „Portable“-Version entpacken).</li>
+<li>Oben rechts auf den Pfeil ▾ klicken → <strong>„Konto hinzufügen“</strong>.</li>
+<li>Ausfüllen:<table class="werte"><tbody>
+<tr><td>Kontoname</td><td>z. B. „Telefonanlage“</td></tr><tr><td>SIP-Server</td><td><code>{{ server_ip }}</code></td></tr>
+<tr><td>SIP-Proxy</td><td>leer lassen</td></tr><tr><td>Benutzername</td><td><code>{{ nr }}</code></td></tr>
+<tr><td>Domain</td><td><code>{{ server_ip }}</code></td></tr><tr><td>Login</td><td><code>{{ nr }}</code></td></tr>
+<tr><td>Passwort</td><td>siehe Zugangsdaten</td></tr><tr><td>Transport</td><td>UDP</td></tr></tbody></table></li>
+<li>„Speichern“. Unten steht dann „Online“.</li>
+<li>Test: <kbd>91</kbd> wählen.</li></ol>
+<p class="ruhig">Die Windows-Firewall-Abfrage beim ersten Start für <strong>private</strong> Netzwerke erlauben.</p>
+{% endblock %}

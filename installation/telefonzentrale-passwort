@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""Setzt das Passwort der Weboberfläche Telefonzentrale."""
+import getpass, os, pwd, grp, sys
+from werkzeug.security import generate_password_hash
+if os.geteuid() != 0:
+    os.execvp("sudo", ["sudo", sys.argv[0]])
+pw = getpass.getpass("Neues Passwort für die Telefonzentrale: ")
+if len(pw) < 10:
+    sys.exit("Bitte mindestens 10 Zeichen.")
+if getpass.getpass("Noch einmal: ") != pw:
+    sys.exit("Die Eingaben stimmen nicht überein.")
+p = "/etc/telefonzentrale/admin.hash"
+with open(p + ".neu", "w") as f:
+    f.write(generate_password_hash(pw) + "\n")
+os.chown(p + ".neu", 0, grp.getgrnam("telefonzentrale").gr_gid)
+os.chmod(p + ".neu", 0o640)
+os.replace(p + ".neu", p)
+print("Gespeichert. Anmelden unter https://192.168.178.155:8443")

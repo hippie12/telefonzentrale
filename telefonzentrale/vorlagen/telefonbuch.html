@@ -1,0 +1,10 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Telefonbuch{% endblock %}
+{% block inhalt %}
+<h1>Telefonbuch</h1><p class="unter">Ruft eine dieser Nummern an, zeigen die Telefone den Namen an. Er erscheint auch in der Anrufliste und bei den verpassten Anrufen in Home Assistant.</p>
+<div class="karte"><form method="post" class="zeile">{{ csrf_feld() }}<input type="hidden" name="aktion" value="speichern">
+<label class="inline">Name <input type="text" name="name" maxlength="40" required></label><label class="inline">Nummer <input type="text" name="nummer" maxlength="25" placeholder="0170… oder +49…" required></label><button>Hinzufügen</button></form></div>
+<div class="karte"><table><thead><tr><th>Name</th><th>Nummer</th><th></th></tr></thead><tbody>
+{% for nummer, name in eintraege %}<tr><td>{{ name }}</td><td>{{ nummer }}</td><td><form method="post">{{ csrf_feld() }}<input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="nummer" value="{{ nummer }}"><button class="zweit klein">Entfernen</button></form></td></tr>
+{% else %}<tr><td colspan="3" class="ruhig">Noch keine Einträge.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

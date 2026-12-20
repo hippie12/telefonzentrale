@@ -1,0 +1,9 @@
+{% extends "basis.html" %}{% block titel %}Anleitung{% endblock %}
+{% block inhalt %}
+<h1>📖 Anleitung</h1><p class="unter">Wähle aus, was du einrichten möchtest. Die Seiten zeigen gleich die passenden Werte für deine Anlage.</p>
+<div class="kartenliste">{% for s, t, u in seiten %}<a href="/anleitung/{{ s }}"><strong>{{ t }}</strong>{{ u }}</a>{% endfor %}</div>
+<div class="karte" style="margin-top:1rem"><h2>In drei Schritten zum ersten Anruf</h2><ol>
+<li>Unter <a href="/nebenstellen">Nebenstellen</a> eine Nummer anlegen, z. B. „11 Büro“.</li>
+<li>Auf der Seite „Zugangsdaten“ die Anleitung für dein Gerät öffnen und die Werte eintragen.</li>
+<li>Zum Testen die <kbd>91</kbd> (Echotest) anrufen. Hörst du dich selbst, klappt alles.</li></ol></div>
+{% endblock %}

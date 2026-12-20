@@ -1,0 +1,18 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Fast jedes SIP-Tischtelefon funktioniert. Die Felder heißen je nach Hersteller etwas anders – diese Tabelle hilft beim Übersetzen.</p>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Wo trage ich was ein?</h3>
+<table><thead><tr><th>Hersteller</th><th>Menü in der Weboberfläche</th><th>Felder</th></tr></thead><tbody>
+<tr><td><strong>Yealink</strong></td><td>Konto → Registrierung</td><td>Registrierungsname, Benutzername = <code>{{ nr }}</code>; SIP-Server 1 = <code>{{ server_ip }}</code>, Port 5060; Transport UDP</td></tr>
+<tr><td><strong>Snom</strong></td><td>Identität 1 → Login</td><td>Konto = <code>{{ nr }}</code>, Registrar = <code>{{ server_ip }}</code>, Authentifizierungs-Benutzername = <code>{{ nr }}</code></td></tr>
+<tr><td><strong>Grandstream</strong></td><td>Konten → Konto 1 → Allgemein</td><td>SIP-Server = <code>{{ server_ip }}</code>, SIP-User-ID und Authenticate-ID = <code>{{ nr }}</code></td></tr>
+<tr><td><strong>Gigaset</strong> (IP-Basis, z. B. N670 / C430 IP)</td><td>Telefonie → Verbindungen → IP-Verbindung</td><td>Anmeldename und Benutzername = <code>{{ nr }}</code>, Domain/Proxy/Registrar = <code>{{ server_ip }}</code></td></tr>
+<tr><td><strong>Cisco SPA / Fanvil / andere</strong></td><td>Line 1 / Account 1</td><td>Proxy/Registrar = <code>{{ server_ip }}</code>, User ID und Auth ID = <code>{{ nr }}</code></td></tr>
+</tbody></table>
+<h3>Allgemeine Tipps</h3><ul>
+<li>„Outbound Proxy“ leer lassen, STUN/ICE ausschalten – im Heimnetz nicht nötig.</li>
+<li>Voicemail-/Mailbox-Nummer: <code>80</code>.</li>
+<li>Zeitserver (NTP/SNTP): <code>192.168.178.1</code>, Zeitzone Berlin.</li>
+<li>Telefone mit „Auto-Provisioning“ brauchen das hier nicht; einfach von Hand eintragen.</li>
+<li>Werkseitige Admin-Passwörter (oft <code>admin</code>) sofort ändern.</li></ul>
+{% endblock %}

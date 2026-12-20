@@ -1,0 +1,11 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Sperrliste{% endblock %}
+{% block inhalt %}
+<h1>Sperrliste</h1><p class="unter">Anrufe von diesen Nummern klingeln nicht. Der Anrufer hört „nicht erreichbar“. Sie erscheinen nicht als verpasst.</p>
+<div class="karte"><form method="post" class="zeile">{{ csrf_feld() }}<input type="hidden" name="aktion" value="speichern">
+<label class="inline">Nummer <input type="text" name="nummer" maxlength="25" required></label><label class="inline">Notiz <input type="text" name="name" maxlength="40" placeholder="z. B. Werbeanrufe"></label><button>Sperren</button></form>
+<p class="hilfetext">Anrufe mit unterdrückter Nummer lassen sich so nicht sperren.</p></div>
+<div class="karte"><table><thead><tr><th>Nummer</th><th>Notiz</th><th></th></tr></thead><tbody>
+{% for nummer, name in eintraege %}<tr><td>{{ nummer }}</td><td>{{ name }}</td><td><form method="post">{{ csrf_feld() }}<input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="nummer" value="{{ nummer }}"><button class="zweit klein">Freigeben</button></form></td></tr>
+{% else %}<tr><td colspan="3" class="ruhig">Keine Nummern gesperrt.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

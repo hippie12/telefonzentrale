@@ -1,0 +1,15 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p><strong>Linphone</strong> gibt es auch kostenlos für Windows, Linux und macOS – mit Headset der bequemste Weg, am Rechner zu telefonieren.</p>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Installieren</h3><ul>
+<li><strong>Windows:</strong> Installationsprogramm von <code>linphone.org</code> (Bereich „Download“).</li>
+<li><strong>Linux:</strong> am einfachsten als Flatpak (<code>flatpak install flathub com.belledonnecommunications.linphone</code>) oder als AppImage von linphone.org. Bei Debian/MX Linux gibt es auch das Paket <code>linphone-desktop</code>.</li></ul>
+<h3>Einrichten</h3><ol>
+<li>Linphone starten. Im Begrüßungsfenster <strong>„SIP-Konto verwenden“</strong> bzw. „Use a SIP account“ wählen.</li>
+<li>Benutzername <code>{{ nr }}</code>, SIP-Domain <code>{{ server_ip }}</code>, Passwort, Transport <strong>UDP</strong> eintragen.</li>
+<li>Bestätigen – der Status wird grün.</li>
+<li>Unter Einstellungen → Audio das Headset als Mikrofon und Lautsprecher wählen.</li>
+<li>Test: <kbd>91</kbd> anrufen.</li></ol>
+<h3>Hinweise</h3><ul><li>Fragt die Windows-Firewall beim ersten Start nach, Zugriff im <strong>privaten</strong> Netzwerk erlauben – sonst gibt es keinen Ton.</li>
+<li>Derselbe Zugang kann gleichzeitig auf Handy und PC genutzt werden; dann klingeln beide.</li></ul>
+{% endblock %}

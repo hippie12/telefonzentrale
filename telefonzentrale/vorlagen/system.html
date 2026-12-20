@@ -1,0 +1,25 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}System{% endblock %}
+{% block inhalt %}
+<h1>System</h1>
+<div class="karte"><h2>Asterisk</h2><table class="werte"><tbody>
+<tr><td>Version</td><td>{{ einst.AsteriskVersion }}</td></tr>
+<tr><td>Gestartet</td><td>{{ status.CoreStartupDate }} {{ status.CoreStartupTime }}</td></tr>
+<tr><td>Zuletzt neu geladen</td><td>{{ status.CoreReloadDate }} {{ status.CoreReloadTime }}</td></tr>
+<tr><td>Laufende Kanäle</td><td>{{ status.CoreCurrentCalls }}</td></tr>
+<tr><td>Update-Prüfung (montags)</td><td>{% for z in update %}{{ z }}<br>{% else %}<span class="ruhig">noch nicht gelaufen</span>{% endfor %}</td></tr>
+</tbody></table>
+<form method="post" action="/system/neu-laden">{{ csrf_feld() }}<button class="zweit">Konfiguration neu erzeugen und laden</button></form></div>
+<div class="karte"><h2>Amtsleitung</h2><table><thead><tr><th>Name</th><th>Server</th><th>Status</th></tr></thead><tbody>
+{% for r in regs %}<tr><td>{{ r.ObjectName }}</td><td>{{ r.ServerUri }}</td><td class="{{ 'gruen' if r.Status == 'Registered' else 'rot' }}">{{ r.Status }}</td></tr>{% else %}<tr><td colspan="3" class="ruhig">Keine Amtsleitung eingerichtet. Auf dem MX: <code>sudo fritzbox-telefon-einrichten</code></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="karte"><h2>Fehlgeschlagene Anmeldungen</h2><p class="hilfetext">Geräte, die sich mit falschem Passwort oder unbekannter Nummer anmelden wollten. Viele Einträge von einer fremden Adresse: Bescheid geben.</p>
+<table><thead><tr><th>Zeit</th><th>Art</th><th>Konto</th><th>Von</th></tr></thead><tbody>
+{% for s in sicherheit %}<tr><td>{{ s.zeit }}</td><td>{{ {'InvalidPassword': 'falsches Passwort', 'InvalidAccountID': 'unbekannte Nummer', 'ChallengeResponseFailed': 'falsches Passwort', 'FailedACL': 'nicht erlaubt'}.get(s.art, s.art) }}</td><td>{{ s.konto }}</td><td>{{ s.von }}</td></tr>
+{% else %}<tr><td colspan="4" class="ruhig">Keine.</td></tr>{% endfor %}</tbody></table></div>
+<div class="karte"><h2>Auf der Kommandozeile (MX)</h2><table class="werte"><tbody>
+<tr><td><code>sudo telefonzentrale-passwort</code></td><td>Passwort dieser Weboberfläche setzen</td></tr>
+<tr><td><code>sudo fritzbox-telefon-einrichten</code></td><td>Zugang zur FRITZ!Box eintragen oder ändern</td></tr>
+<tr><td><code>sudo asterisk -r</code></td><td>Asterisk-Konsole (Profis)</td></tr>
+<tr><td><code>sudo systemctl restart asterisk telefonzentrale</code></td><td>beides neu starten</td></tr></tbody></table></div>
+{% endblock %}

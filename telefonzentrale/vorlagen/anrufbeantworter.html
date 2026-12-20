@@ -1,0 +1,18 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld, dauer with context %}
+{% block titel %}Anrufbeantworter{% endblock %}
+{% block inhalt %}
+<h1>Anrufbeantworter</h1><p class="unter">Nachrichten anhören und löschen, Begrüßung per Text festlegen. Am Telefon: <kbd>80</kbd> wählen.</p>
+{% for nr, n, nachrichten, begr in boxen %}
+<div class="karte" id="box-{{ nr }}"><h2>{{ nr }} · {{ n.name }}</h2>
+{% if nachrichten %}<table><thead><tr><th>Zeit</th><th>Von</th><th>Dauer</th><th>Status</th><th>Anhören</th><th></th></tr></thead><tbody>
+{% for m in nachrichten %}<tr><td>{{ m.zeit.strftime('%d.%m. %H:%M') if m.zeit }}</td><td>{{ m.von }}</td><td>{{ dauer(m.dauer) }}</td><td>{% if m.ordner == 'INBOX' %}<span class="marke-klein warn">neu</span>{% else %}gehört{% endif %}</td>
+<td>{% if m.hat_wav %}<audio controls preload="none" src="/anrufbeantworter/{{ nr }}/{{ m.ordner }}/{{ m.id }}.wav"></audio>{% else %}–{% endif %}</td>
+<td><form method="post" action="/anrufbeantworter/{{ nr }}/{{ m.ordner }}/{{ m.id }}/loeschen">{{ csrf_feld() }}<button class="zweit klein">Löschen</button></form></td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="ruhig">Keine Nachrichten.</p>{% endif %}
+<h3>Begrüßung</h3><p class="ruhig">{% if begr %}Eigene Begrüßung ist aktiv.{% else %}Standard: „Die Person mit der Nummer {{ nr }} ist nicht erreichbar …“{% endif %}</p>
+<form method="post" action="/anrufbeantworter/{{ nr }}/begruessung">{{ csrf_feld() }}
+<textarea name="text" maxlength="600" aria-label="Begrüßungstext für {{ nr }}" placeholder="z. B. Hallo, hier ist {{ n.name }}. Ich bin gerade nicht erreichbar. Bitte sprechen Sie nach dem Signalton."></textarea>
+<p class="aktionen"><select name="stimme" aria-label="Stimme für die Begrüßung">{% for k, n2, l in stimmen %}<option value="{{ k }}" {{ 'selected' if k == standard }}>{{ n2 }}</option>{% endfor %}</select><button name="aktion" value="setzen">Begrüßung vorlesen lassen und speichern</button>{% if begr %}<button class="zweit" name="aktion" value="loeschen">Eigene Begrüßung entfernen</button>{% endif %}</p></form>
+<p class="hilfetext">Mit eigener Stimme aufnehmen: <kbd>80</kbd> wählen → Taste <kbd>0</kbd> → <kbd>1</kbd>.</p></div>
+{% else %}<div class="karte"><p>Keine Nebenstelle hat einen Anrufbeantworter.</p></div>{% endfor %}
+{% endblock %}

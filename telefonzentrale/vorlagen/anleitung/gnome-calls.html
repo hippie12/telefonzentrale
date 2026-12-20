@@ -1,0 +1,12 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p><strong>GNOME Anrufe</strong> („Calls“) ist bei vielen Linux-Systemen mit GNOME dabei oder als Paket <code>gnome-calls</code> installierbar. Es kann SIP-Konten direkt einbinden.</p>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Einrichten</h3><ol>
+<li>„Anrufe“ öffnen → Menü ☰ → <strong>„SIP-Konten“</strong> → „+“.</li>
+<li>Server <code>{{ server_ip }}</code>, Benutzername <code>{{ nr }}</code>, Passwort, Port <code>5060</code>, Transport <strong>UDP</strong>.</li>
+<li>„Anmelden“. Der Schalter neben dem Konto muss eingeschaltet sein.</li>
+<li>Test: <kbd>91</kbd> anrufen.</li></ol>
+<h3>Alternativen unter Linux</h3><ul>
+<li><strong>Linphone</strong> – siehe <a href="/anleitung/linphone-pc?nr={{ nr }}">Linphone (Windows, Linux)</a>, die umfangreichste Lösung.</li>
+<li><strong>baresip</strong> – für die Kommandozeile, z. B. auf einem Raspberry Pi als Türsprechstelle oder für Durchsagen.</li></ul>
+{% endblock %}

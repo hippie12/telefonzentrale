@@ -1,0 +1,35 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>OpenScape-Tischtelefone (früher Siemens, dann Unify, heute Mitel) – z. B. <strong>OpenScape Desk Phone CP200/CP205/CP400/CP600/CP700</strong> oder <strong>Desk Phone IP 35G/55G</strong> – funktionieren an dieser Anlage, wenn auf ihnen die <strong>SIP-Firmware</strong> läuft.</p>
+<div class="hinweis warn"><strong>Zuerst prüfen: SIP oder HFA?</strong><br>Viele gebrauchte Geräte aus Firmen haben die <strong>HFA</strong>-Firmware. HFA spricht nur mit Unify-Anlagen (OpenScape Business/4000) und funktioniert hier <strong>nicht</strong>. Die Firmware steht beim Hochfahren im Display oder im Menü unter <em>Einstellungen → Admin → Allgemeine Informationen / Software</em>. Enthält die Versionsbezeichnung „SIP“, passt es. Sonst muss vorher die SIP-Firmware aufgespielt werden (Datei vom Hersteller, Einspielen über die Weboberfläche des Telefons unter <em>Wartung → Software-Update</em>).</div>
+<h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
+<h3>Vorbereitung</h3><ul>
+<li><strong>Strom:</strong> über PoE (Switch oder Injektor) oder ein passendes Netzteil. An einem normalen Netzwerkanschluss ohne PoE bleibt das Display dunkel.</li>
+<li><strong>Netzwerkkabel</strong> in die Buchse „LAN“ bzw. „Network“ (nicht „PC“). Das Telefon holt sich seine Adresse von der FRITZ!Box.</li>
+<li><strong>IP-Adresse des Telefons</strong> ablesen: Taste ⚙ bzw. „Einstellungen“ → „Netzwerkinformationen“ (oder in der FRITZ!Box unter Heimnetz).</li></ul>
+<h3>Einrichten über die Weboberfläche des Telefons (empfohlen)</h3><ol>
+<li>Im Browser <code>https://&lt;IP des Telefons&gt;</code> öffnen. Die Zertifikatswarnung bestätigen (das Telefon hat ein eigenes Zertifikat).</li>
+<li><strong>Administrator</strong>-Bereich anmelden. Das Admin-Passwort ab Werk ist oft <code>123456</code>; beim ersten Anmelden muss es geändert werden. Gut aufschreiben.</li>
+<li><em>System → Registrierung</em> (je nach Firmware „Registration“ oder „SIP-Registrierung“):
+<table class="werte"><tbody>
+<tr><td>Terminalnummer / Terminal number</td><td><code>{{ nr }}</code></td></tr>
+<tr><td>Display-ID / Terminalname</td><td>Name nach Wunsch</td></tr>
+<tr><td>SIP-Server-Adresse</td><td><code>{{ server_ip }}</code></td></tr>
+<tr><td>SIP-Registrar-Adresse</td><td><code>{{ server_ip }}</code></td></tr>
+<tr><td>SIP-Gateway-Adresse</td><td><code>{{ server_ip }}</code></td></tr>
+<tr><td>Servertyp / Server type</td><td><strong>Other</strong> bzw. „Standard SIP“ (nicht „OS Voice“ / „OpenScape“)</td></tr>
+<tr><td>Registrierungsintervall</td><td><code>300</code> Sekunden</td></tr>
+<tr><td>Realm</td><td>leer lassen (oder <code>asterisk</code>)</td></tr>
+<tr><td>Benutzer-ID / User ID</td><td><code>{{ nr }}</code></td></tr>
+<tr><td>Passwort</td><td>siehe <a href="/nebenstellen/{{ nr }}/zugang">Zugangsdaten</a></td></tr></tbody></table></li>
+<li><em>Netzwerk → Port-Konfiguration</em> bzw. <em>SIP-Einstellungen</em>: SIP-Port <code>5060</code>, Transport <strong>UDP</strong>, Server-Port <code>5060</code>.</li>
+<li><em>Sprache / Codec-Einstellungen</em>: G.722, G.711 (A-law) aktiviert lassen. Andere Codecs dürfen an bleiben.</li>
+<li><em>Datum und Uhrzeit</em>: SNTP-Server <code>192.168.178.1</code> (FRITZ!Box), Zeitzone Berlin/Mitteleuropa, Sommerzeit automatisch.</li>
+<li><em>Lokale Funktionen / Sprache</em>: Deutsch auswählen.</li>
+<li>Speichern („Senden“ / „Submit“). Das Telefon meldet sich neu an; im Display erscheint die Nummer {{ nr }} ohne Warnsymbol.</li></ol>
+<h3>Einrichten am Telefon selbst</h3><p>Geht auch ohne Browser: <em>Einstellungen → Admin</em> (Admin-PIN eingeben) → <em>System → Registrierung</em>. Dort dieselben Werte wie oben eintragen. Die Menünamen weichen je nach Modell und Firmware leicht ab.</p>
+<h3>Tipps</h3><ul>
+<li><strong>Nachrichtentaste (Briefsymbol):</strong> Unter <em>System → Leistungsmerkmale → Mailbox-Nummer</em> (bzw. „Voicemail number“) <code>80</code> eintragen. Dann blinkt die LED bei neuen Nachrichten, und ein Druck auf die Taste ruft den Anrufbeantworter an.</li>
+<li><strong>Funktionstasten:</strong> Freie Tasten lassen sich als „Kurzwahl“ belegen, z. B. mit <code>*97</code> (Anrufschutz ein) – die Kennzahlen sind dieselben wie an der OpenScape Business oder <code>70</code> (Sammelruf).</li>
+<li><strong>Besetztlampenfeld (BLF):</strong> Tasten können anzeigen, ob eine andere Nebenstelle telefoniert. Funktion „BLF“ wählen und die Nebenstellennummer eintragen. Je nach Firmware heißt das „Leitungstaste“ oder „Direktruf mit Statusanzeige“.</li>
+<li>Bleibt das Telefon bei „Nicht registriert“: Prüfen, ob unter <a href="/system">System</a> „falsches Passwort“ oder „unbekannte Nummer“ von der IP des Telefons auftaucht.</li></ul>
+{% endblock %}

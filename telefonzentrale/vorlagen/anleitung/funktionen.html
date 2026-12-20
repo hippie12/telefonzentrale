@@ -1,0 +1,31 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Diese Nummern und Kennzahlen funktionieren an jedem angeschlossenen Telefon. Die Kennzahlen mit <kbd>*</kbd> und <kbd>#</kbd> sind dieselben wie an der <strong>OpenScape Business</strong> (Stern = einschalten, Raute = ausschalten).</p>
+<table><thead><tr><th>Eingeben</th><th>Was passiert</th></tr></thead><tbody>
+<tr><td><kbd>10</kbd> … <kbd>69</kbd></td><td>Nebenstelle anrufen</td></tr>
+<tr><td><kbd>70</kbd></td><td>Sammelruf – alle Nebenstellen klingeln</td></tr>
+<tr><td><kbd>0…</kbd> / <kbd>+49…</kbd></td><td>Anruf nach draußen (Festnetz mit Vorwahl, Handy)</td></tr>
+<tr><td><kbd>110</kbd> · <kbd>112</kbd> · <kbd>116117</kbd></td><td>Notruf und Hilfenummern</td></tr>
+<tr><td><kbd>80</kbd></td><td>eigenen Anrufbeantworter abhören</td></tr>
+<tr><td><kbd>81</kbd></td><td>beliebigen Anrufbeantworter abhören (fragt Nummer und PIN)</td></tr>
+<tr><td><kbd>90</kbd></td><td>Sprachmenü anhören, wie es Anrufer von außen hören</td></tr>
+<tr><td><kbd>91</kbd></td><td>Echotest – man hört sich selbst (Ton prüfen)</td></tr>
+<tr><td><kbd>92</kbd></td><td>Zeitansage</td></tr>
+</tbody></table>
+<h3>Kennzahlen (wie OpenScape Business)</h3>
+<table><thead><tr><th>Funktion</th><th>Ein</th><th>Aus</th></tr></thead><tbody>
+<tr><td>Anrufschutz (nicht stören)</td><td><kbd>*97</kbd></td><td><kbd>#97</kbd></td></tr>
+<tr><td>Umleitung – alle Anrufe</td><td><kbd>*11</kbd> + Ziel, z. B. <kbd>*1111</kbd></td><td rowspan="3"><kbd>#1</kbd></td></tr>
+<tr><td>Umleitung – nur externe Anrufe</td><td><kbd>*12</kbd> + Ziel, z. B. <kbd>*120170…</kbd></td></tr>
+<tr><td>Umleitung – nur interne Anrufe</td><td><kbd>*13</kbd> + Ziel</td></tr>
+<tr><td>Nachtschaltung (ganze Anlage)</td><td><kbd>*44</kbd></td><td><kbd>#44</kbd></td></tr>
+<tr><td>Telefon sperren (nach draußen nur Notrufe)</td><td><kbd>*66</kbd></td><td><kbd>#66</kbd>, dann Anrufbeantworter-PIN</td></tr>
+<tr><td>Übernahme – Gruppe (Anruf annehmen, der woanders klingelt)</td><td><kbd>*57</kbd></td><td></td></tr>
+<tr><td>Übernahme – gezielt</td><td><kbd>*59</kbd> + Nebenstelle, z. B. <kbd>*5911</kbd></td><td></td></tr>
+<tr><td>Dienste zurücksetzen (Anrufschutz und Umleitung aus)</td><td></td><td><kbd>#0</kbd></td></tr></tbody></table>
+<p class="hilfetext">Kennzahl ganz eintippen und dann wählen (Hörer abheben oder grüne Taste). Noch nicht nachgebaut: Parken (<kbd>*56</kbd>), Rückruf (<kbd>*58</kbd>), Konferenz (<kbd>*3</kbd>), Anklopfen (<kbd>*55</kbd>).</p>
+<h3>Im Anrufbeantworter (nach <kbd>80</kbd> und PIN)</h3><table><tbody>
+<tr><td><kbd>1</kbd></td><td>Nachrichten anhören</td></tr><tr><td><kbd>7</kbd></td><td>Nachricht löschen</td></tr>
+<tr><td><kbd>0</kbd> → <kbd>1</kbd></td><td>Begrüßung „nicht erreichbar“ mit eigener Stimme aufnehmen</td></tr>
+<tr><td><kbd>0</kbd> → <kbd>5</kbd></td><td>PIN ändern</td></tr><tr><td><kbd>#</kbd></td><td>beenden</td></tr></tbody></table>
+<h3>Gesperrte Nummern</h3><p>0900, 0700, 0137, 0180, 0190, 118xx, Call-by-Call (010xx) und alle Auslandsnummern. Der Anrufer hört „Diese Nummer ist an diesem Anschluss gesperrt“.</p>
+{% endblock %}

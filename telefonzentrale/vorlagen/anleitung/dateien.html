@@ -1,0 +1,74 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Wo die Anlage auf dem MX ihre Einstellungen, Daten und Programme ablegt. Die Spalte <strong>Von Hand?</strong> sagt, ob man die Datei selbst bearbeiten darf, ohne dass die Weboberfläche sie wieder überschreibt.</p>
+<p class="hinweis warn">Dateien mit 🔒 enthalten Passwörter oder Schlüssel. Nicht weitergeben, nicht in Backups in der Cloud, nicht auf GitHub.</p>
+
+<h3>Asterisk – Grundeinstellungen <small>(/etc/asterisk/)</small></h3>
+<table><thead><tr><th>Datei</th><th>Inhalt</th><th>Von Hand?</th></tr></thead><tbody>
+<tr><td><code>pjsip.conf</code></td><td>SIP-Grundeinstellungen: Transport (Port 5060), Vorlagen für Nebenstellen, bindet die Web-Nebenstellen ein</td><td>ja, vorsichtig</td></tr>
+<tr><td><code>pjsip_fritzbox.conf</code> 🔒</td><td>Anmeldung an der FRITZ!Box (Leitung nach draußen)</td><td>ja</td></tr>
+<tr><td><code>extensions.conf</code></td><td>Wählplan: Kennzahlen, Klingeln, Umleitung, Sperren, Anrufe von außen. Wird bei jedem Update aus dem Projekt überschrieben.</td><td>nein – im Projekt ändern</td></tr>
+<tr><td><code>extensions_fritzbox.conf</code></td><td>Eingang von der FRITZ!Box, leitet nach <code>[eingang]</code></td><td>ja</td></tr>
+<tr><td><code>extensions_geheim.conf</code> 🔒</td><td>Webhook-Kennung für Home Assistant („Verpasste Anrufe“)</td><td>ja</td></tr>
+<tr><td><code>voicemail.conf</code></td><td>Anrufbeantworter-Grundeinstellungen (Sprache, Länge, PIN-Speicherort)</td><td>ja</td></tr>
+<tr><td><code>manager.conf</code>, <code>manager_geheim.conf</code> 🔒</td><td>Steuerzugang (AMI) für die Weboberfläche, nur 127.0.0.1</td><td>nein</td></tr>
+<tr><td><code>modules.conf</code></td><td>welche Asterisk-Module geladen werden (<code>autoload=no</code>)</td><td>ja, vorsichtig</td></tr>
+<tr><td><code>logger.conf</code></td><td>Protokolle</td><td>ja</td></tr>
+<tr><td><code>rtp.conf</code></td><td>Ports für Sprache (RTP)</td><td>ja</td></tr>
+<tr><td><code>*.vor-telefonzentrale</code></td><td>Sicherungen vom Stand vor der Installation der Weboberfläche</td><td>–</td></tr>
+</tbody></table>
+
+<h3>Von der Weboberfläche erzeugt <small>(/etc/asterisk/web/)</small></h3>
+<p>Diese Dateien schreibt die Telefonzentrale bei jedem Speichern neu. Änderungen von Hand gehen verloren.</p>
+<table><tbody>
+<tr><td><code>nebenstellen.conf</code> 🔒</td><td>Nebenstellen mit SIP-Passwörtern</td></tr>
+<tr><td><code>postfaecher.conf</code> 🔒</td><td>Anrufbeantworter mit Start-PIN</td></tr>
+<tr><td><code>globals_web.conf</code></td><td>Anrufverteilung: wer klingelt, wie lange, was danach passiert</td></tr>
+<tr><td><code>extensions_web.conf</code></td><td>Nebenstellennummern, Sammelruf 70, Zeitplan, Sprachmenü</td></tr>
+</tbody></table>
+
+<h3>Telefonzentrale (Weboberfläche)</h3>
+<table><tbody>
+<tr><td><code>/opt/telefonzentrale/</code></td><td>Programm (Python/Flask). Wird beim Update ersetzt; die Vorversion liegt in <code>/opt/telefonzentrale.alt/</code>.</td></tr>
+<tr><td><code>/var/lib/telefonzentrale/daten.json</code> 🔒</td><td><strong>Alle Einstellungen der Weboberfläche</strong> – Nebenstellen, Verteilung, Zeitplan, Sprachmenü, Ansagetexte, Stimmen. Daraus entstehen die Dateien in <code>/etc/asterisk/web/</code>. Das Wichtigste fürs Backup.</td></tr>
+<tr><td><code>/etc/telefonzentrale/admin.hash</code> 🔒</td><td>Admin-Passwort (nur als Prüfsumme). Neu setzen: <code>sudo telefonzentrale-passwort</code></td></tr>
+<tr><td><code>/etc/telefonzentrale/ami.conf</code> 🔒</td><td>Zugang der Weboberfläche zu Asterisk</td></tr>
+<tr><td><code>/etc/telefonzentrale/tls/</code> 🔒</td><td>HTTPS-Zertifikat und Schlüssel (selbst ausgestellt)</td></tr>
+<tr><td><code>/etc/systemd/system/telefonzentrale.service</code></td><td>Dienst: <code>sudo systemctl restart telefonzentrale</code></td></tr>
+<tr><td><code>/usr/local/sbin/telefonzentrale-passwort</code></td><td>Werkzeug zum Setzen des Admin-Passworts</td></tr>
+</tbody></table>
+
+<h3>Laufende Daten</h3>
+<table><tbody>
+<tr><td><code>/var/lib/asterisk/astdb.sqlite3</code></td><td>Schalter, die sich am Telefon ändern lassen: Anrufschutz, Umleitung, Telefonsperre, Nachtschaltung, Telefonbuch, Sperrliste</td></tr>
+<tr><td><code>/var/spool/asterisk/voicemail/intern/&lt;Nr&gt;/</code></td><td>Anrufbeantworter: Nachrichten (<code>INBOX</code>), Begrüßung (<code>unavail.wav</code>), geänderte PIN (<code>secret.conf</code> 🔒)</td></tr>
+<tr><td><code>/var/lib/asterisk/sounds/web/</code></td><td>erzeugte Ansagen (<code>.wav</code> 8 kHz und <code>.wav16</code> HD)</td></tr>
+<tr><td><code>/var/lib/asterisk/sounds/de/</code></td><td>deutsche Standardansagen von Asterisk</td></tr>
+</tbody></table>
+
+<h3>Protokolle</h3>
+<table><tbody>
+<tr><td><code>/var/log/asterisk/messages.log</code></td><td>Asterisk-Protokoll (Fehler, Warnungen, Anrufablauf)</td></tr>
+<tr><td><code>/var/log/asterisk/anrufliste.csv</code></td><td>Anrufliste (eine Zeile je Anruf, Felder mit <code>|</code> getrennt)</td></tr>
+<tr><td><code>/var/log/asterisk/sicherheit.log</code></td><td>fehlgeschlagene Anmeldungen von Telefonen</td></tr>
+<tr><td><code>journalctl -u telefonzentrale</code></td><td>Protokoll der Weboberfläche (Anmeldungen, Fehler)</td></tr>
+</tbody></table>
+
+<h3>Sprachausgabe <small>(/opt/tts/)</small></h3>
+<table><tbody>
+<tr><td><code>/opt/tts/piper/</code></td><td>Piper (Python-Umgebung)</td></tr>
+<tr><td><code>/opt/tts/stimmen/piper/</code></td><td>Piper-Stimmen (<code>.onnx</code>). Eine neue Stimme hier ablegen – sie erscheint dann in der Auswahl.</td></tr>
+<tr><td><code>/opt/tts/xtts/</code>, <code>/opt/tts/xtts-sprechen.py</code></td><td>Coqui XTTS (Python-Umgebung und Aufruf)</td></tr>
+<tr><td><code>/opt/tts/stimmen/xtts/xtts_v2/</code></td><td>XTTS-Modell (CPML-Lizenz: nur nicht-kommerziell)</td></tr>
+<tr><td><code>/opt/tts/stimmen/xtts/sprecher.json</code></td><td>welche XTTS-Sprecher in der Auswahl stehen</td></tr>
+</tbody></table>
+
+<h3>Programm Asterisk</h3>
+<table><tbody>
+<tr><td><code>/usr/sbin/asterisk</code></td><td>Asterisk 22 (aus dem Quelltext gebaut). Konsole: <code>sudo asterisk -rvvv</code></td></tr>
+<tr><td><code>/etc/systemd/system/asterisk.service</code> + <code>asterisk.service.d/</code></td><td>Dienst: <code>sudo systemctl restart asterisk</code></td></tr>
+<tr><td><code>/usr/lib/asterisk/modules/</code></td><td>Module</td></tr>
+</tbody></table>
+
+<h3>Backup – was man sichern sollte</h3>
+<p><code>/var/lib/telefonzentrale/daten.json</code>, <code>/etc/asterisk/</code>, <code>/etc/telefonzentrale/</code>, <code>/var/spool/asterisk/voicemail/</code> und <code>/var/lib/asterisk/astdb.sqlite3</code>. Alles davon enthält Passwörter – nur verschlüsselt und nicht in Nextcloud ablegen. Der Programmcode selbst liegt auf GitHub.</p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}
+{% block titel %}Anrufverteilung{% endblock %}
+{% block inhalt %}
+<div class="titel"><div><h1>Anrufverteilung</h1><p class="unter">Was passiert, wenn jemand von außen anruft?</p></div>
+<form method="post" action="/nacht">{{ csrf_feld() }}<input type="hidden" name="zurueck" value="/verteilung">
+{% if nacht %}<input type="hidden" name="an" value="0"><button>🌙 Nachtschaltung ausschalten</button>{% else %}<input type="hidden" name="an" value="1"><button class="zweit">🌙 Nachtschaltung jetzt einschalten</button>{% endif %}</form></div>
+{% if nacht %}<div class="hinweis warn">Nachtschaltung ist von Hand eingeschaltet – die Einstellungen unten gelten erst wieder, wenn du sie ausschaltest.</div>{% endif %}
+<form method="post">{{ csrf_feld() }}
+<div class="karte"><h2>1. Diese Telefone klingeln</h2>
+{% for nr, n in d.nebenstellen | dictsort %}<label class="inline"><input type="checkbox" name="ziele" value="{{ nr }}" {{ 'checked' if nr in d.eingang.ziele }}> {{ nr }} {{ n.name }}</label>{% endfor %}
+<div class="feld"><label for="zeit">so lange (Sekunden)</label><input id="zeit" type="number" name="zeit" min="5" max="120" value="{{ d.eingang.zeit }}"></div>
+<p class="hilfetext">Alle ausgewählten klingeln gleichzeitig; wer zuerst abhebt, hat das Gespräch. Nebenstellen mit „Nicht stören“ werden übersprungen.</p></div>
+<div class="karte"><h2>2. Wenn niemand abhebt</h2>
+<label class="inline"><input type="radio" name="danach" value="mailbox" {{ 'checked' if d.eingang.danach != 'menue' }}> Anrufbeantworter</label>
+<label class="inline"><input type="radio" name="danach" value="menue" {{ 'checked' if d.eingang.danach == 'menue' }}> Sprachmenü („Drücken Sie 1 für …“)</label>
+<div class="feld"><label for="mb">Anrufbeantworter von Nebenstelle</label><select id="mb" name="mailbox">{% for nr, n in d.nebenstellen | dictsort %}{% if n.mailbox %}<option value="{{ nr }}" {{ 'selected' if nr == d.eingang.mailbox }}>{{ nr }} {{ n.name }}</option>{% endif %}{% endfor %}</select>
+<p class="hilfetext">Dieser Anrufbeantworter nimmt auch bei Nachtschaltung und im Sprachmenü (Taste „Nachricht“) auf.</p></div></div>
+<div class="karte"><h2>3. Erreichbarkeit (Zeitplan)</h2>
+<label class="inline"><input type="checkbox" name="zeitplan" value="1" {{ 'checked' if d.zeitplan.aktiv }}> Zeitplan verwenden – außerhalb der Zeiten automatisch Nachtschaltung</label>
+<table><thead><tr><th>Tag</th><th>erreichbar</th><th>von</th><th>bis</th></tr></thead><tbody>
+{% for tag, name in tage %}{% set z = d.zeitplan.tage.get(tag) %}<tr><td>{{ name }}</td><td><input type="checkbox" name="{{ tag }}_an" value="1" {{ 'checked' if z }} aria-label="{{ name }} erreichbar"></td>
+<td><input type="time" name="{{ tag }}_von" value="{{ z[0] if z else '08:00' }}" aria-label="{{ name }} von"></td><td><input type="time" name="{{ tag }}_bis" value="{{ z[1] if z else '18:00' }}" aria-label="{{ name }} bis"></td></tr>{% endfor %}
+</tbody></table><p class="hilfetext">Text der Nachtansage: unter <a href="/ansagen#nachtansage">Ansagen</a>.</p></div>
+<div class="karte"><h2>Interne Anrufe</h2><div class="feld"><label for="kz">Klingeldauer bei Anrufen zwischen Nebenstellen (Sekunden)</label><input id="kz" type="number" name="klingelzeit" min="5" max="120" value="{{ d.intern.klingelzeit }}"></div></div>
+<button>Speichern</button>
+</form>
+{% endblock %}

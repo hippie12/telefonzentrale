@@ -1,0 +1,33 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld, dauer, status_punkt with context %}
+{% block titel %}Übersicht{% endblock %}
+{% block inhalt %}
+<div class="titel"><div><h1>Übersicht</h1><p class="unter">Asterisk {{ version }} · läuft seit {{ seit }}</p></div>
+<form method="post" action="/nacht">{{ csrf_feld() }}<input type="hidden" name="zurueck" value="/">
+{% if nacht %}<input type="hidden" name="an" value="0"><button>🌙 Nachtschaltung ausschalten</button>
+{% else %}<input type="hidden" name="an" value="1"><button class="zweit">🌙 Nachtschaltung einschalten</button>{% endif %}</form></div>
+{% if nacht %}<div class="hinweis warn">Die Nachtschaltung ist <strong>eingeschaltet</strong>: Anrufe von außen hören die Nachtansage und landen auf dem Anrufbeantworter.</div>{% endif %}
+
+<div class="raster">
+  <div class="karte kachel"><span>Amtsleitung (FRITZ!Box)</span>
+    {% if amt %}{% for r in amt %}<strong class="{{ 'gruen' if r.status == 'Registered' else 'rot' }}">{{ 'verbunden' if r.status == 'Registered' else r.status }}</strong>{% endfor %}
+    {% else %}<strong class="ruhig">nicht eingerichtet</strong><span><a href="/anleitung/erste-schritte#fritzbox">So geht's</a></span>{% endif %}</div>
+  <div class="karte kachel"><span>Telefone angemeldet</span><strong>{{ online }} / {{ d.nebenstellen | length }}</strong><span><a href="/nebenstellen">Nebenstellen</a></span></div>
+  <div class="karte kachel"><span>Laufende Gespräche</span><strong>{{ gespraeche | length }}</strong></div>
+  <div class="karte kachel"><span>Verpasst heute</span><strong class="{{ 'rot' if verpasst else '' }}">{{ verpasst | length }}</strong><span><a href="/anrufliste?filter=verpasst">Anzeigen</a></span></div>
+  <div class="karte kachel"><span>Neue Nachrichten</span><strong>{{ neue.values() | sum }}</strong><span><a href="/anrufbeantworter">Anhören</a></span></div>
+</div>
+
+{% if gespraeche %}<div class="karte"><h2>Gerade im Gespräch</h2><table><thead><tr><th>Wer</th><th>Mit</th><th>Dauer</th></tr></thead><tbody>
+{% for g in gespraeche %}{% set k = g[0] %}<tr><td>{{ k.CallerIDName or k.CallerIDNum }}</td><td>{{ k.ConnectedLineName or k.ConnectedLineNum or k.Exten }}</td><td>{{ k.Duration }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+
+<div class="karte"><h2>Nebenstellen</h2><table><thead><tr><th>Nr.</th><th>Name</th><th>Status</th><th>Hinweise</th></tr></thead><tbody>
+{% for nr, n in d.nebenstellen | dictsort %}<tr><td><strong>{{ nr }}</strong></td><td><a href="/nebenstellen/{{ nr }}">{{ n.name }}</a></td><td>{{ status_punkt(kontakte.get(nr)) }}</td>
+<td>{% if nr in dnd %}<span class="marke-klein warn">Anrufschutz</span> {% endif %}{% if nr in cf %}<span class="marke-klein warn">Umleitung → {{ cf[nr] }}</span> {% endif %}{% if neue.get(nr) %}<span class="marke-klein">{{ neue[nr] }} neue Nachricht{{ 'en' if neue[nr] != 1 }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">Noch keine Nebenstellen. <a href="/nebenstellen">Jetzt anlegen</a></td></tr>{% endfor %}
+</tbody></table></div>
+
+<div class="karte"><h2>Letzte Anrufe</h2>{% if letzte %}<table><thead><tr><th>Zeit</th><th>Richtung</th><th>Von</th><th>An</th><th>Ergebnis</th></tr></thead><tbody>
+{% for a in letzte %}<tr><td>{{ a.zeit.strftime('%d.%m. %H:%M') if a.zeit }}</td><td>{{ {'ein': '↙ eingehend', 'aus': '↗ ausgehend', 'intern': '↔ intern'}[a.richtung] | default(a.richtung) }}</td><td>{{ a.name or a.von }}</td><td>{{ a.ziel }}</td><td class="{{ 'rot' if a.richtung == 'ein' and a.status != 'ANSWER' }}">{{ a.status_text }}</td></tr>{% endfor %}
+</tbody></table><p><a href="/anrufliste">Ganze Anrufliste</a></p>{% else %}<p class="ruhig">Noch keine Anrufe aufgezeichnet.</p>{% endif %}</div>
+{% endblock %}
