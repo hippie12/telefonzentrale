@@ -4,7 +4,9 @@
 <h3>Installieren</h3><ul>
 <li><strong>Windows:</strong> Installationsprogramm von <code>linphone.org</code> (Bereich „Download“).</li>
 <li><strong>Linux:</strong> am einfachsten als Flatpak (<code>flatpak install flathub com.belledonnecommunications.linphone</code>) oder als AppImage von linphone.org. Bei Debian/MX Linux gibt es auch das Paket <code>linphone-desktop</code>.</li></ul>
-<h3>Einrichten</h3><ol>
+<h3>Am schnellsten: automatisch einrichten</h3>
+<p>Unter <em>Nebenstellen → Zugangsdaten → Linphone automatisch einrichten</em> einen Einrichtungslink erzeugen. In Linphone beim ersten Start im Assistenten <em>„Fernkonfiguration abrufen“ / „Remote provisioning“</em> wählen (später: <em>Einstellungen → Erweitert → Fernkonfiguration</em>), den Link einfügen. Linphone übernimmt Konto, Passwort und Telefonbuch (LDAP, schon mit <code>ldap_use_sal=0</code> für Windows) und aktualisiert sie bei jedem Start. Lehnt Linphone den HTTPS-Link wegen des Zertifikats ab: auf der Zugangsdaten-Seite „Unverschlüsselt im Heimnetz erlauben“ und den HTTP-Link nehmen.</p>
+<h3>Von Hand einrichten</h3><ol>
 <li>Linphone starten. Im Begrüßungsfenster <strong>„SIP-Konto verwenden“</strong> bzw. „Use a SIP account“ wählen.</li>
 <li>Benutzername <code>{{ nr }}</code>, SIP-Domain <code>{{ server_ip }}</code>, Passwort, Transport <strong>UDP</strong> eintragen.</li>
 <li>Bestätigen – der Status wird grün.</li>

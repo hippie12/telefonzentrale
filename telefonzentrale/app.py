@@ -1,5 +1,6 @@
 """Weboberfläche der Telefonzentrale."""
 import functools
+import base64
 import hmac
 import io
 import json
@@ -13,13 +14,14 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_file, session, url_for
 from werkzeug.security import check_password_hash
 
 from . import __version__
 from . import fritz_telefonbuch as ft
 from . import kontakte as kt
 from . import ldap_verzeichnis as lv
+from . import bereitstellung as bs
 from . import speicher as sp
 from .ami import Ami, AmiFehler
 
@@ -73,7 +75,7 @@ def _gesperrt(ip):
 @app.before_request
 def vorher():
     g.nonce = secrets.token_urlsafe(12)
-    if request.endpoint in ("anmelden", "static"):
+    if request.endpoint in ("anmelden", "static", "bereitstellung_abrufen"):
         return
     jetzt = datetime.now().timestamp()
     if not session.get("angemeldet"):
@@ -308,7 +310,42 @@ def nebenstelle(nr):
 def zugang(nr):
     d = sp.laden()
     _nr_pruefen(d, nr)
-    return render_template("zugang.html", nr=nr, n=d["nebenstellen"][nr])
+    l = bs.link(nr)
+    urls = qr = None
+    if l:
+        urls = {"https": f"https://{KONFIG['server_ip']}:8443/bereitstellung/{l['token']}",
+                "http": f"http://{KONFIG['server_ip']}:{bs.HTTP_PORT}/bereitstellung/{l['token']}"}
+        st = bs.stand()
+        svg = bs.qr_svg(urls["http"] if st["http_erlaubt"] else urls["https"])
+        if svg:
+            qr = "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
+    return render_template("zugang.html", nr=nr, n=d["nebenstellen"][nr], link=l, urls=urls, qr=qr,
+                           http_erlaubt=bs.stand()["http_erlaubt"], ldap_da=lv.eingerichtet())
+
+
+@app.get("/bereitstellung/<token>")
+def bereitstellung_abrufen(token):
+    status, inhalt = bs.antwort(token, request.remote_addr, "https", KONFIG["server_ip"])
+    return Response(inhalt, status, mimetype="application/xml" if status == 200 else "text/plain",
+                    headers={"Cache-Control": "no-store"})
+
+
+@app.post("/nebenstellen/<nr>/bereitstellung")
+@fehler_anzeigen
+def bereitstellung_aendern(nr):
+    d = sp.laden()
+    _nr_pruefen(d, nr)
+    aktion = request.form.get("aktion")
+    if aktion == "erzeugen":
+        bs.link_erzeugen(nr)
+        flash("Neuer Einrichtungslink erzeugt. Ein früherer Link gilt nicht mehr – Geräte, die ihn nutzen, brauchen den neuen.")
+    elif aktion == "loeschen":
+        bs.link_loeschen(nr)
+        flash("Einrichtungslink gelöscht. Linphone behält seine Einstellungen, holt aber keine Änderungen mehr.")
+    elif aktion in ("http_an", "http_aus"):
+        bs.http_erlauben(aktion == "http_an")
+        flash("Unverschlüsselter Abruf im Heimnetz " + ("eingeschaltet." if aktion == "http_an" else "ausgeschaltet."))
+    return redirect(url_for("zugang", nr=nr) + "#bereitstellung")
 
 
 @app.post("/nebenstellen/<nr>/neues-passwort")
@@ -333,6 +370,7 @@ def nebenstelle_loeschen(nr):
                                knopf="Endgültig löschen", ziel=url_for("nebenstelle_loeschen", nr=nr),
                                zurueck=url_for("nebenstelle", nr=nr))
     del d["nebenstellen"][nr]
+    bs.link_loeschen(nr)
     d["eingang"]["ziele"] = [z for z in d["eingang"]["ziele"] if z != nr]
     if d["eingang"]["mailbox"] == nr:
         d["eingang"]["mailbox"] = ""

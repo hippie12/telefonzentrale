@@ -1,7 +1,9 @@
 {% extends "anleitung/rahmen.html" %}{% block text %}
 <p><strong>Linphone</strong> ist eine kostenlose, quelloffene App für Android und iPhone. Sie kommt ohne Konto bei einem Anbieter aus.</p>
 <h3>Werte für Nebenstelle {{ nr }}</h3>{% include "anleitung/_werte.html" %}
-<h3>Einrichten</h3><ol>
+<h3>Am schnellsten: automatisch einrichten</h3>
+<p>Unter <em>Nebenstellen → Zugangsdaten → Linphone automatisch einrichten</em> einen Einrichtungslink erzeugen – dort steht auch ein QR-Code. In Linphone im Assistenten <em>„Fernkonfiguration abrufen“ / „QR-Code scannen“</em> wählen und den Code scannen (oder den Link einfügen). Konto, Passwort und Telefonbuch (LDAP) werden übernommen und bei jedem Start aktualisiert. Das Handy muss dabei im Heimnetz-WLAN sein. Lehnt Linphone den HTTPS-Link wegen des Zertifikats ab: „Unverschlüsselt im Heimnetz erlauben“ einschalten – der QR-Code zeigt dann die HTTP-Adresse.</p>
+<h3>Von Hand einrichten</h3><ol>
 <li>Linphone aus dem Play Store bzw. App Store installieren und öffnen.</li>
 <li>Den Assistenten bis zur Kontoauswahl durchklicken und <strong>„SIP-Konto verwenden“</strong> (bzw. „Use SIP account“) wählen – <em>nicht</em> „Linphone-Konto erstellen“.</li>
 <li>Eintragen: Benutzername <code>{{ nr }}</code>, Passwort, Domain <code>{{ server_ip }}</code>, Transport <strong>UDP</strong>. Anzeigename beliebig.</li>

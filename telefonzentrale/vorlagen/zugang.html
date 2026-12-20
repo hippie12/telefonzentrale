@@ -11,6 +11,24 @@
 <tr><td>Passwort</td><td><span class="geheim">{{ n.passwort }}</span></td></tr>
 <tr><td>Anrufbeantworter (Nummer 80) – Start-PIN</td><td><span class="geheim">{{ n.pin_start }}</span><p class="hilfetext">Gilt, bis sie am Telefon geändert wurde (80 → Taste 0 → 5).</p></td></tr>
 </tbody></table></div>
+<div class="karte" id="bereitstellung"><h2>Linphone automatisch einrichten</h2>
+<p>Mit diesem geheimen Link richtet sich Linphone selbst ein: SIP-Konto mit Passwort{% if ldap_da %} und das Telefonbuch (LDAP){% endif %}. Linphone holt die Einstellungen bei jedem Start neu – ein neues Passwort kommt so automatisch auf alle Geräte.</p>
+{% if link %}
+{% if qr %}<p class="qr"><img src="{{ qr }}" alt="QR-Code mit dem Einrichtungslink" width="220" height="220"></p>{% endif %}
+<table class="werte"><tbody>
+<tr><td>Verschlüsselt (HTTPS)</td><td><code class="geheim">{{ urls.https }}</code><p class="hilfetext">Linphone lehnt das selbst ausgestellte Zertifikat womöglich ab – dann die unverschlüsselte Variante nehmen.</p></td></tr>
+<tr><td>Nur im Heimnetz (HTTP)</td><td>{% if http_erlaubt %}<code class="geheim">{{ urls.http }}</code>{% else %}<span class="ruhig">ausgeschaltet</span>{% endif %}</td></tr>
+<tr><td>Abgerufen</td><td>{% for z, ip, weg in link.abrufe %}{{ z | zeitpunkt }} von {{ ip }} ({{ weg }}){% if not loop.last %}<br>{% endif %}{% else %}<span class="ruhig">noch nie</span>{% endfor %}</td></tr>
+</tbody></table>
+<p class="hilfetext">Der QR-Code enthält {{ 'die HTTP-Adresse' if http_erlaubt else 'die HTTPS-Adresse' }}. Linphone: <em>Assistent → „Fernkonfiguration abrufen“ / „Remote provisioning“</em> (Android auch per QR-Code), Link einfügen. Wie Zugangsdaten behandeln – wer den Link hat, kann über deine Leitung telefonieren.</p>
+<form method="post" action="/nebenstellen/{{ nr }}/bereitstellung" class="aktionen">{{ csrf_feld() }}
+<button class="zweit" name="aktion" value="erzeugen">Neuen Link erzeugen</button>
+<button class="zweit" name="aktion" value="loeschen">Link löschen</button>
+{% if http_erlaubt %}<button class="zweit" name="aktion" value="http_aus">Unverschlüsselt ausschalten</button>{% else %}<button class="zweit" name="aktion" value="http_an">Unverschlüsselt im Heimnetz erlauben</button>{% endif %}</form>
+{% if not http_erlaubt %}<p class="hilfetext">„Unverschlüsselt erlauben“ gilt für alle Nebenstellen. Dann gehen Passwort und Telefonbuch-Zugang beim Abruf unverschlüsselt durchs Heimnetz (von außen ist Port {{ 8080 }} gesperrt). Nach dem Einrichten aller Geräte wieder ausschalten ist möglich – Linphone behält dann seinen letzten Stand.</p>{% endif %}
+{% else %}
+<form method="post" action="/nebenstellen/{{ nr }}/bereitstellung">{{ csrf_feld() }}<button name="aktion" value="erzeugen">Einrichtungslink erzeugen</button></form>
+{% endif %}</div>
 <div class="karte"><h2>Anleitung für dein Gerät</h2><div class="aktionen">
 <a class="knopf zweit" href="/anleitung/linphone-handy?nr={{ nr }}">Handy (Linphone)</a><a class="knopf zweit" href="/anleitung/linphone-pc?nr={{ nr }}">PC (Linphone)</a>
 <a class="knopf zweit" href="/anleitung/microsip?nr={{ nr }}">Windows (MicroSIP)</a><a class="knopf zweit" href="/anleitung/gnome-calls?nr={{ nr }}">Linux (GNOME Anrufe)</a>

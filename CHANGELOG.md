@@ -10,6 +10,14 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.6.0] – 2026-12-20
+
+### Neu
+- **Linphone-Fernkonfiguration** (Remote Provisioning): je Nebenstelle ein geheimer Einrichtungslink mit QR-Code unter *Zugangsdaten*. Linphone holt darüber SIP-Konto, Passwort und das LDAP-Telefonbuch (mit `ldap_use_sal=0`) – beim Einrichten und bei jedem Start, Änderungen kommen so automatisch auf alle Geräte
+- Link erneuern oder löschen, Anzeige der letzten Abrufe (Zeit, Adresse); falsche Links werden nach 20 Versuchen in 10 Minuten je Adresse gesperrt
+- Abruf über HTTPS (Port 8443) und – nur wenn eingeschaltet – unverschlüsselt im Heimnetz über Port 8080 (eigener kleiner Dienst `telefonzentrale-bereitstellung`, Firewall nur LAN), falls Linphone das selbst ausgestellte Zertifikat ablehnt
+- Anleitungen für Linphone (PC und Handy) um die automatische Einrichtung ergänzt
+
 ## [1.5.2] – 2026-12-20
 
 ### Behoben
@@ -106,7 +114,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...v1.5.0

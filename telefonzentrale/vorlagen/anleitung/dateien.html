@@ -35,6 +35,8 @@
 <tr><td><code>/etc/telefonzentrale/fritzbox-telefonbuch.conf</code> 🔒</td><td>Zugang zur FRITZ!Box für den Telefonbuch-Abgleich. Einrichten/ändern: <code>sudo fritzbox-telefonbuch-einrichten</code></td></tr>
 <tr><td><code>/etc/telefonzentrale/tls/</code> 🔒</td><td>HTTPS-Zertifikat und Schlüssel (selbst ausgestellt)</td></tr>
 <tr><td><code>/var/lib/telefonzentrale/fritz-telefonbuch-*.json</code>, <code>…-kopie.xml</code> 🔒</td><td>Telefonbuch-Abgleich: Stand nach dem letzten Abgleich, Status, Kopie des FRITZ!Box-Telefonbuchs (vor jedem Lauf und vor dem ersten Abgleich)</td></tr>
+<tr><td><code>/var/lib/telefonzentrale/bereitstellung.json</code> 🔒</td><td>Linphone-Einrichtungslinks je Nebenstelle (geheime Kennungen, letzte Abrufe) und ob unverschlüsselter Abruf erlaubt ist</td></tr>
+<tr><td><code>telefonzentrale-bereitstellung.service</code></td><td>kleiner Dienst auf Port 8080 (nur Heimnetz) für den unverschlüsselten Abruf – antwortet nur, wenn erlaubt</td></tr>
 <tr><td><code>/etc/telefonzentrale/ldap.conf</code> 🔒</td><td>Passwörter des LDAP-Verzeichnisses (Lesen für Telefone, Schreiben für die Telefonzentrale). Einrichten: <code>sudo ldap-einrichten</code></td></tr>
 <tr><td><code>/var/lib/ldap/</code>, <code>/etc/ldap/slapd.d/</code> 🔒</td><td>OpenLDAP (Dienst <code>slapd</code>): Verzeichnisdaten und -einstellungen – nur eine Kopie des Telefonbuchs</td></tr>
 <tr><td><code>/var/lib/telefonzentrale/quellen/</code> 🔒</td><td>Google/Outlook.com: Lese-Schlüssel (<code>*-zugang.json</code>), zuletzt abgerufener Stand, abgelehnte Vorschläge. Einrichten: <code>sudo kontakte-einrichten google|microsoft</code></td></tr>

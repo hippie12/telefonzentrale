@@ -1,0 +1,20 @@
+[Unit]
+Description=Telefonzentrale: unverschlüsselte Linphone-Fernkonfiguration im Heimnetz (Port 8080, nur wenn erlaubt)
+After=network-online.target
+
+[Service]
+User=telefonzentrale
+Group=telefonzentrale
+WorkingDirectory=/opt/telefonzentrale
+ExecStart=/usr/bin/gunicorn --workers 1 --threads 2 --bind 0.0.0.0:8080 telefonzentrale.bereitstellung_http:app
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/telefonzentrale
+UMask=0077
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target
