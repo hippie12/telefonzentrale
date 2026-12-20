@@ -1,0 +1,46 @@
+# Änderungsprotokoll
+
+Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
+[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern
+[Semantic Versioning](https://semver.org/lang/de/):
+
+- **PATCH** (1.1.x) – Fehler behoben, sonst keine Änderung
+- **MINOR** (1.x.0) – neue Funktionen, alles Bisherige funktioniert weiter
+- **MAJOR** (x.0.0) – Änderungen, nach denen man beim Update etwas anpassen muss
+
+## [Unveröffentlicht]
+
+## [1.1.0] – 2026-12-20
+
+### Neu
+- System: **Sicherung herunterladen** – alle Einstellungen der Weboberfläche und die Schalter vom Telefon (Anrufschutz, Umleitung, Telefonsperre, Nachtschaltung, Telefonbuch, Sperrliste) als JSON-Datei
+- System: **Wiederherstellen** in zwei Schritten – Datei wird streng geprüft und zusammengefasst, erst nach Bestätigung eingespielt; der vorherige Stand wird automatisch auf dem Server gesichert (die letzten 10 bleiben)
+- System: **Neustart** der Telefonanlage (wenn gerade niemand telefoniert / sofort) und der Weboberfläche, jeweils mit Bestätigung
+- System: Anzeige der Version und Link zu diesem Änderungsprotokoll
+- Lizenz MIT-0
+
+## [1.0.0] – 2026-12-20
+
+Erste veröffentlichte Version.
+
+### Neu
+- Nebenstellen anlegen, ändern, löschen; zufällige Passwörter und Anrufbeantworter-PINs; Zugangsdaten zum Einrichten
+- Anrufverteilung für Anrufe von außen mit Zeitplan und Nachtschaltung; Sammelruf 70
+- Sprachmenü (Tasten 0–9) und Ansagen mit wählbarer Sprachausgabe: Pico, Piper, Coqui XTTS (im Hintergrund); Ansagen zusätzlich in HD (16 kHz)
+- Anrufbeantworter: Nachrichten anhören, herunterladen, löschen; Begrüßung vorlesen lassen
+- Telefonbuch, Sperrliste, Anrufliste mit Filter
+- Kennzahlen wie bei der OpenScape Business: `*97/#97` Anrufschutz, `*11/*12/*13` + Ziel / `#1` Umleitung (alle/extern/intern), `*44/#44` Nachtschaltung, `*57` und `*59` + Nr. Übernahme, `*66/#66` Telefonsperre, `#0` Dienste zurücksetzen
+- Wählsperren nach draußen (0900, 0137, Ausland …), Notrufe immer erlaubt
+- Meldung verpasster Anrufe an Home Assistant
+- Online-Anleitungen für Linphone, MicroSIP, GNOME Anrufe, OpenScape Desk Phone und andere SIP-Telefone; Funktionen, unterwegs per VPN, Fehlersuche, „Dateien auf dem MX“
+
+### Behoben (vor der Veröffentlichung)
+- Anrufe kamen nicht durch, wenn ein Telefon angemeldet war: die Geräteadresse (`sip:…`) wurde am Doppelpunkt abgeschnitten
+- Umleitung erkannte das Ziel, rief es aber nicht an
+- Ohne Anrufbeantworter wurde der Anruf von außen wortlos beendet – jetzt kommt die Ansage „nicht erreichbar“
+- Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
+- Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
+
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/hippie12/telefonzentrale/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/hippie12/telefonzentrale/releases/tag/v1.0.0

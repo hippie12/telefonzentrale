@@ -45,6 +45,10 @@ Optional Sprachausgabe: Piper in `/opt/tts/piper` (venv, `pip install piper-tts`
 
 Die Netzadressen (192.168.178.x) sind die meiner Installation und müssen ggf. angepasst werden (`TZ_SERVER`, `installieren.sh`, `extensions.conf`).
 
+## Versionen
+
+Versionsnummern nach [Semantic Versioning](https://semver.org/lang/de/), jede Version als Git-Tag (`v1.1.0`). Was sich geändert hat, steht im [Änderungsprotokoll](CHANGELOG.md).
+
 ## Lizenz
 
 [MIT-0](LICENSE) (MIT No Attribution): Jeder darf den Code ohne Bedingungen nutzen, ändern und weitergeben – auch ohne Namensnennung. Ohne Gewähr.

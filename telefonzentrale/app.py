@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from flask import Flask, abort, flash, g, redirect, render_template, request, send_file, session, url_for
 from werkzeug.security import check_password_hash
 
+from . import __version__
 from . import speicher as sp
 from .ami import Ami, AmiFehler
 
@@ -585,7 +586,7 @@ def system():
             m = re.search(r"^\[([^\]]+)\].*SecurityEvent=\"(\w+)\".*?AccountID=\"([^\"]*)\".*RemoteAddress=\"[^/]*/[^/]*/([^/\"]+)", z)
             if m:
                 sicherheit.append({"zeit": m.group(1), "art": m.group(2), "konto": m.group(3), "von": m.group(4)})
-    return render_template("system.html", einst=einst, status=status, regs=regs,
+    return render_template("system.html", einst=einst, status=status, regs=regs, version=__version__,
                            update=_letzte_zeilen(sp.PFADE["updatelog"], 5), sicherheit=sicherheit[-30:][::-1])
 
 
