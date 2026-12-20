@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.9.4] – 2026-12-20
+
+### Geändert
+- Sprachmenü: der unsichtbare Standardknopf (Enter = Speichern) wird per Stylesheet ausgeblendet (`button.standard`) statt mit `hidden`/`tabindex`/`aria-hidden` im HTML
+
 ## [1.9.3] – 2026-12-20
 
 ### Behoben
@@ -161,7 +166,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.3...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.4...HEAD
+[1.9.4]: https://github.com/hippie12/telefonzentrale/compare/v1.9.3...v1.9.4
 [1.9.3]: https://github.com/hippie12/telefonzentrale/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/hippie12/telefonzentrale/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/hippie12/telefonzentrale/compare/v1.9.0...v1.9.1

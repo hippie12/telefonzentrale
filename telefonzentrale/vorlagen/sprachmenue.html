@@ -2,7 +2,7 @@
 {% block titel %}Sprachmenü{% endblock %}
 {% block inhalt %}
 <h1>Sprachmenü</h1><p class="unter">Anrufer von außen hören eine Ansage und wählen per Taste, wohin sie wollen. Aktiv, wenn unter <a href="/verteilung">Anrufverteilung</a> „Sprachmenü“ gewählt ist. Testen: intern die <strong>90</strong> anrufen.</p>
-<form method="post">{{ csrf_feld() }}<button hidden tabindex="-1" aria-hidden="true"></button>{# Enter = Speichern, nicht „Vorlesen“ #}
+<form method="post">{{ csrf_feld() }}<button class="standard"></button>{# Enter = Speichern, nicht „Vorlesen“ #}
 <div class="karte"><h2>Ansage</h2><textarea name="text" maxlength="600" aria-label="Ansagetext">{{ d.ansagen.menue }}</textarea>
 <p class="hilfetext">Wird automatisch vorgelesen. Nenne die Tasten, die du unten belegst.</p>
 {% if laeuft %}<p><span class="marke-klein warn">Neue Fassung wird gerade erzeugt …</span></p>{% endif %}
