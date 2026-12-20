@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.5.2] – 2026-12-20
+
+### Behoben
+- Anrufe von außen wurden sofort angenommen (Ansage „nicht erreichbar“ bzw. Anrufbeantworter), wenn keine Nebenstelle erreichbar war – nicht angemeldet, besetzt oder „Nicht stören“. Dadurch hörten auch die DECT-Telefone an der FRITZ!Box nach einem Klingeln auf. Jetzt klingelt es immer die eingestellte Klingelzeit, mindestens 20 Sekunden (≈ 4 Rufzeichen), bevor die Anlage annimmt
+
 ## [1.5.1] – 2026-12-20
 
 ### Geändert
@@ -101,7 +106,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/hippie12/telefonzentrale/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...v1.4.1

@@ -8,7 +8,7 @@
 <form method="post">{{ csrf_feld() }}
 <div class="karte"><h2>1. Diese Telefone klingeln</h2>
 {% for nr, n in d.nebenstellen | dictsort %}<label class="inline"><input type="checkbox" name="ziele" value="{{ nr }}" {{ 'checked' if nr in d.eingang.ziele }}> {{ nr }} {{ n.name }}</label>{% endfor %}
-<div class="feld"><label for="zeit">so lange (Sekunden)</label><input id="zeit" type="number" name="zeit" min="5" max="120" value="{{ d.eingang.zeit }}"></div>
+<div class="feld"><label for="zeit">so lange (Sekunden)</label><input id="zeit" type="number" name="zeit" min="5" max="120" value="{{ d.eingang.zeit }}" aria-describedby="zeit-hilfe"><p class="hilfetext" id="zeit-hilfe">Es klingelt immer mindestens 20 Sekunden (etwa 4 Rufzeichen) – auch wenn gerade kein Telefon angemeldet ist –, damit die DECT-Telefone an der FRITZ!Box rangehen können.</p></div>
 <p class="hilfetext">Alle ausgewählten klingeln gleichzeitig; wer zuerst abhebt, hat das Gespräch. Nebenstellen mit „Nicht stören“ werden übersprungen.</p></div>
 <div class="karte"><h2>2. Wenn niemand abhebt</h2>
 <label class="inline"><input type="radio" name="danach" value="mailbox" {{ 'checked' if d.eingang.danach != 'menue' }}> Anrufbeantworter</label>
