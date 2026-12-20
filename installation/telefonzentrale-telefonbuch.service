@@ -1,7 +1,6 @@
 [Unit]
-Description=Telefonzentrale: Telefonbuch mit der FRITZ!Box abgleichen
+Description=Telefonzentrale: Telefonbuch abgleichen (FRITZ!Box) und ins LDAP-Verzeichnis spiegeln
 After=network-online.target asterisk.service
-ConditionPathExists=/etc/telefonzentrale/fritzbox-telefonbuch.conf
 
 [Service]
 Type=oneshot

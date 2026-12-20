@@ -10,6 +10,18 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.5.0] – 2026-12-20
+
+### Neu
+- **LDAP-Verzeichnis für Telefone** (OpenLDAP): Telefonbuch und Nebenstellen als `inetOrgPerson` unter `ou=telefonbuch,dc=telefonanlage,dc=local` – zum Suchen und für Namen bei Anrufen in Linphone (ab 5.2), OpenScape Desk Phones, Yealink, Snom. Port 389 und 636 (LDAPS mit dem Zertifikat der Telefonzentrale), Firewall nur fürs Heimnetz
+- Zwei Zugänge: Lesen für Telefone, Schreiben nur für die Telefonzentrale; kein anonymer Zugriff, Passwort-Hashes für niemanden lesbar
+- Das Verzeichnis spiegelt das Telefonbuch automatisch (nach jeder Änderung und alle 2 Minuten), es schreibt nur Unterschiede
+- Seite „Telefonbuch → Für Telefone (LDAP)“ mit allen Zugangsdaten und Suchfiltern, Anleitung „Telefonbuch am Telefon (LDAP)“
+- Einrichtung: `sudo ldap-einrichten` (mehrfach ausführbar); Test `python3 tests/test_ldap_verzeichnis.py`
+
+### Geändert
+- Der Zeitgeber `telefonzentrale-telefonbuch` läuft jetzt auch ohne FRITZ!Box-Einrichtung (für das LDAP-Verzeichnis)
+
 ## [1.4.1] – 2026-12-20
 
 ### Behoben
@@ -80,7 +92,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/hippie12/telefonzentrale/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/hippie12/telefonzentrale/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hippie12/telefonzentrale/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/hippie12/telefonzentrale/compare/v1.2.0...v1.3.0

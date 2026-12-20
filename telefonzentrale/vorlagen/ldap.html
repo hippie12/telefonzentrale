@@ -1,0 +1,23 @@
+{% extends "basis.html" %}
+{% block titel %}Telefonbuch für Telefone (LDAP){% endblock %}
+{% block inhalt %}
+<h1>Telefonbuch für Telefone (LDAP)</h1><p class="unter">Das Telefonbuch und die Nebenstellen stehen als LDAP-Verzeichnis bereit. Telefone und Programme können darin suchen und zeigen Namen an. Das Verzeichnis ist nur eine Kopie – geändert wird immer hier in der Weboberfläche; die Kopie zieht spätestens nach 2 Minuten nach. Nur aus dem Heimnetz erreichbar, nur mit Anmeldung, nur lesend.</p>
+<p class="aktionen"><a class="knopf zweit" href="/telefonbuch">Zum Telefonbuch</a><a class="knopf zweit" href="/anleitung/ldap">Anleitung für die Telefone</a></p>
+{% if not k and not fehler %}<div class="karte"><p class="hinweis warn">Noch nicht eingerichtet. Auf dem MX: <code>sudo ldap-einrichten</code></p></div>
+{% else %}
+{% if fehler %}<p class="hinweis warn">{{ fehler }}</p>{% elif anzahl is not none %}<p class="hinweis"><span class="gruen">Verzeichnis läuft</span> – {{ anzahl }} Einträge.</p>{% endif %}
+{% if k %}<div class="karte"><h2>Zugangsdaten für die Telefone</h2><table class="werte"><tbody>
+<tr><td>Server</td><td><code>{{ host }}</code></td></tr>
+<tr><td>Port</td><td><code>389</code> (ldap://) – oder verschlüsselt <code>636</code> (ldaps://, Zertifikat der Telefonzentrale)</td></tr>
+<tr><td>Basis (Base DN / Suchbasis)</td><td><code>{{ zweig }}</code></td></tr>
+<tr><td>Benutzer (Bind DN)</td><td><code>{{ k.lese_dn }}</code></td></tr>
+<tr><td>Passwort</td><td><details><summary>anzeigen</summary><code>{{ k.lese_passwort }}</code></details></td></tr>
+<tr><td>Suchfilter Name</td><td><code>(|(cn=%*)(sn=%*))</code></td></tr>
+<tr><td>Suchfilter Nummer</td><td><code>(telephoneNumber=%)</code></td></tr>
+<tr><td>Anzeige-Attribut</td><td><code>cn</code> (oder <code>displayName</code>)</td></tr>
+<tr><td>Nummern-Attribut</td><td><code>telephoneNumber</code></td></tr>
+<tr><td>LDAP-Version</td><td>3, einfache Anmeldung (simple bind)</td></tr>
+</tbody></table>
+<p class="hilfetext">Das Passwort gilt nur zum Lesen des Telefonbuchs. Schreiben kann nur die Telefonzentrale selbst. Bei manchen Telefonen heißt <code>%</code> im Filter anders (Yealink: <code>%</code>, Snom: <code>%</code> bzw. <code>*</code>) – Details in der Anleitung.</p></div>{% endif %}
+{% endif %}
+{% endblock %}

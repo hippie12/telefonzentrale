@@ -372,4 +372,8 @@ if __name__ == "__main__":
     st = laufen("--loeschen-erlauben" in sys.argv)
     e = st.get("ergebnis", {})
     print(st["meldung"], {k: v for k, v in e.items() if isinstance(v, (int, bool))})
-    sys.exit(0 if st["ok"] or not st.get("eingerichtet", True) else 1)
+    # Danach das LDAP-Verzeichnis für die Telefone nachziehen (falls eingerichtet)
+    from . import ldap_verzeichnis
+    ldap_ok, ldap_meldung = ldap_verzeichnis.laufen()
+    print(ldap_meldung)
+    sys.exit(0 if (st["ok"] or not st.get("eingerichtet", True)) and ldap_ok else 1)

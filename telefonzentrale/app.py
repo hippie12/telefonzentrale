@@ -19,6 +19,7 @@ from werkzeug.security import check_password_hash
 from . import __version__
 from . import fritz_telefonbuch as ft
 from . import kontakte as kt
+from . import ldap_verzeichnis as lv
 from . import speicher as sp
 from .ami import Ami, AmiFehler
 
@@ -424,8 +425,8 @@ def _zeitpunkt(sekunden):
 
 
 def _abgleich_anstossen():
-    """Telefonbuch-Abgleich mit der FRITZ!Box im Hintergrund starten (falls eingerichtet)."""
-    if not ft.eingerichtet():
+    """Telefonbuch-Abgleich (FRITZ!Box, LDAP-Verzeichnis) im Hintergrund starten (falls eingerichtet)."""
+    if not ft.eingerichtet() and not lv.eingerichtet():
         return
     subprocess.Popen([sys.executable, "-m", "telefonzentrale.fritz_telefonbuch"],
                      cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -472,6 +473,30 @@ def _db_liste(familie, vorlage, titel):
 
 
 app.add_url_rule("/telefonbuch", "telefonbuch", _db_liste("telefonbuch", "telefonbuch.html", "Telefonbuch"), methods=["GET", "POST"])
+
+
+@app.get("/telefonbuch/ldap")
+@fehler_anzeigen
+def telefonbuch_ldap():
+    k, fehler, anzahl = None, None, None
+    if lv.eingerichtet():
+        try:
+            k = lv.konfig()
+        except lv.LdapFehler as e:
+            fehler = str(e)
+    if k:
+        try:
+            import ldap3
+            v = ldap3.Connection(ldap3.Server(lv.ADRESSE, connect_timeout=3), k["lese_dn"], k["lese_passwort"],
+                                 receive_timeout=5, raise_exceptions=True)
+            v.bind()
+            v.search(lv.ZWEIG, "(objectClass=inetOrgPerson)", ldap3.LEVEL, attributes=["uid"], paged_size=1000)
+            anzahl = len(v.entries)
+            v.unbind()
+        except Exception as e:  # noqa: BLE001 – nur zur Anzeige
+            fehler = f"Verzeichnis nicht erreichbar: {e}"
+    return render_template("ldap.html", k=k, fehler=fehler, anzahl=anzahl, host=request.host.rsplit(":", 1)[0],
+                           basis=lv.BASIS, zweig=lv.ZWEIG)
 
 
 @app.route("/telefonbuch/vorschlaege", methods=["GET", "POST"])
@@ -861,6 +886,7 @@ ANLEITUNGEN = [
     ("unterwegs", "Von unterwegs telefonieren", "Über die VPN-Verbindung der FRITZ!Box"),
     ("probleme", "Wenn etwas nicht klappt", "Häufige Fehler und ihre Lösung"),
     ("kontakte", "Google & Outlook.com-Kontakte", "Kontakte als Quelle einbinden, mit Freigabe"),
+    ("ldap", "Telefonbuch am Telefon (LDAP)", "Linphone, OpenScape, Yealink, Snom ans Verzeichnis anbinden"),
     ("dateien", "Dateien auf dem MX", "Wo Einstellungen, Daten und Protokolle liegen"),
 ]
 

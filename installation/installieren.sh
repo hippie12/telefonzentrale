@@ -80,6 +80,8 @@ echo "== Dienste"
 install -m 644 "$Q/installation/telefonzentrale.service" /etc/systemd/system/telefonzentrale.service
 install -m 755 "$Q/installation/fritzbox-telefonbuch-einrichten" /usr/local/sbin/fritzbox-telefonbuch-einrichten
 install -m 755 "$Q/installation/kontakte-einrichten" /usr/local/sbin/kontakte-einrichten
+install -m 755 "$Q/installation/ldap-einrichten.sh" /usr/local/sbin/ldap-einrichten
+[ -f /etc/telefonzentrale/ldap.conf ] && /usr/local/sbin/ldap-einrichten >/dev/null || true
 install -m 644 "$Q/installation/telefonzentrale-kontakte.service" "$Q/installation/telefonzentrale-kontakte.timer" /etc/systemd/system/
 install -m 644 "$Q/installation/telefonzentrale-telefonbuch.service" "$Q/installation/telefonzentrale-telefonbuch.timer" /etc/systemd/system/
 systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer >/dev/null 2>&1 || true

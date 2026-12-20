@@ -1,0 +1,38 @@
+{% extends "anleitung/rahmen.html" %}{% block text %}
+<p>Die Anlage stellt ihr Telefonbuch und die Nebenstellen als <strong>LDAP-Verzeichnis</strong> bereit – der übliche Weg, wie Tischtelefone und Softphones ein zentrales Telefonbuch durchsuchen. Die Zugangsdaten (Server, Basis, Benutzer, Passwort) stehen unter <a href="/telefonbuch/ldap">Telefonbuch → Für Telefone (LDAP)</a>.</p>
+<p class="hinweis">Nur lesen, nur aus dem Heimnetz (bzw. über VPN), nur mit Anmeldung. Änderungen immer in der Weboberfläche, auf der FRITZ!Box oder über die Kontakte-Quellen – das Verzeichnis zieht spätestens nach 2 Minuten nach.</p>
+
+<h3>Linphone (Rechner und Handy, ab Version 5.2)</h3>
+<ol>
+<li><em>Einstellungen → Kontakte</em> (Rechner: <em>Einstellungen → LDAP</em> bzw. <em>Verzeichnisse</em>; Handy ab 6.x: <em>Einstellungen → Kontakte → LDAP-Server hinzufügen</em>).</li>
+<li>Server-Adresse: <code>ldap://IP-des-MX</code> (verschlüsselt <code>ldaps://IP-des-MX</code> – dann das Zertifikat der Telefonzentrale vertrauen bzw. „TLS-Prüfung“ ausschalten, weil es selbst ausgestellt ist).</li>
+<li>Bind DN und Passwort wie angezeigt; Basis-Objekt: <code>ou=telefonbuch,dc=telefonanlage,dc=local</code>.</li>
+<li>Filter: <code>(|(cn=*%s*)(telephoneNumber=*%s*))</code>, Name-Attribut <code>cn</code>, SIP-/Nummern-Attribut <code>telephoneNumber</code>, SIP-Domain: IP des MX.</li>
+<li>Danach findet die Suche im Wählfeld bzw. in den Kontakten auch die Einträge der Anlage.</li>
+</ol>
+<p class="hilfetext">Ältere Linphone-Versionen (vor 5.2) können kein LDAP – dann aktualisieren.</p>
+
+<h3>OpenScape Desk Phone (CP-Reihe)</h3>
+<ol>
+<li>Web-Oberfläche des Telefons → <em>Administrator → Local functions → Directory settings / LDAP</em>.</li>
+<li>Server-Adresse: IP des MX, Port <code>389</code>, Authentifizierung <em>Simple</em>, Benutzer = Bind DN, Passwort wie angezeigt.</li>
+<li>Für die Feldzuordnung eine LDAP-Vorlage (Template) laden bzw. eintragen: Suchbasis <code>ou=telefonbuch,dc=telefonanlage,dc=local</code>, Nachname/Anzeige <code>cn</code> bzw. <code>sn</code>, Büronummer <code>telephoneNumber</code>.</li>
+<li>Am Telefon: Taste <em>Telefonbuch → Firmenverzeichnis (Corporate)</em>, Namen eingeben, wählen.</li>
+</ol>
+
+<h3>Yealink</h3>
+<p><em>Verzeichnis → LDAP</em>: Server = IP des MX, Port 389, Base <code>ou=telefonbuch,dc=telefonanlage,dc=local</code>, Benutzer/Passwort wie angezeigt, LDAP-Version 3, Name-Filter <code>(|(cn=%)(sn=%))</code>, Nummern-Filter <code>(telephoneNumber=%)</code>, Name-Attribute <code>cn</code>, Nummern-Attribute <code>telephoneNumber</code>, Anzeigename <code>%cn</code>. „LDAP-Suche bei eingehenden Anrufen“ einschalten, dann erscheinen auch dort die Namen.</p>
+
+<h3>Snom</h3>
+<p><em>Einstellungen → Erweitert → LDAP</em>: Server = IP des MX, Port 389, Base wie oben, Benutzer/Passwort, Name-Filter <code>(|(cn=%)(sn=%))</code>, Nummern-Filter <code>(telephoneNumber=%)</code>, Name-Attribut <code>cn</code>, Nummern-Attribut <code>telephoneNumber</code>.</p>
+
+<h3>Prüfen vom Rechner aus</h3>
+<p>Mit einem LDAP-Programm (z. B. Apache Directory Studio, Thunderbird-Adressbuch → „LDAP-Verzeichnis hinzufügen“) dieselben Daten eintragen. In Thunderbird lässt sich das Telefonbuch so auch beim Schreiben von E-Mails nicht nutzen – es enthält nur Namen und Nummern.</p>
+
+<h3>Auf dem MX</h3>
+<ul>
+<li>Einrichten bzw. reparieren: <code>sudo ldap-einrichten</code> (mehrfach ausführbar; erzeugt beim ersten Mal die Passwörter in <code>/etc/telefonzentrale/ldap.conf</code>)</li>
+<li>Neue Passwörter: <code>sudo rm /etc/telefonzentrale/ldap.conf &amp;&amp; sudo ldap-einrichten</code> – danach in allen Telefonen das neue Lese-Passwort eintragen</li>
+<li>Spiegeln von Hand: <code>sudo systemctl start telefonzentrale-telefonbuch</code>, Protokoll: <code>journalctl -u telefonzentrale-telefonbuch</code></li>
+</ul>
+{% endblock %}
