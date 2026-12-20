@@ -7,6 +7,7 @@ Einfache Weboberfläche für eine **Asterisk-22-Telefonanlage** (PJSIP) im Heimn
 - **Nebenstellen** anlegen, ändern, löschen – Passwort und Anrufbeantworter-PIN werden zufällig erzeugt, Zugangsdaten zum Einrichten werden angezeigt
 - **Anrufverteilung** für Anrufe von außen: wer klingelt, wie lange, danach Anrufbeantworter oder Sprachmenü; **Zeitplan** und **Nachtschaltung**
 - **Sprachmenü** (Tasten 0–9) und **Ansagen** mit wählbarer Sprachausgabe: Pico, [Piper](https://github.com/OHF-Voice/piper1-gpl) oder Coqui XTTS (läuft im Hintergrund)
+- **System**: Sicherung herunterladen und wiederherstellen (mit Prüfung und Zusammenfassung vor dem Einspielen), Telefonanlage und Weboberfläche neu starten
 - **Anrufbeantworter**: Nachrichten anhören/herunterladen/löschen, Begrüßung vorlesen lassen
 - **Telefonbuch** (Namen für Anrufer von außen), **Sperrliste**, **Anrufliste** mit Filter
 - **Kennzahlen wie bei der OpenScape Business**: `*97/#97` Anrufschutz, `*11/*12/*13`+Ziel / `#1` Umleitung (alle/extern/intern), `*44/#44` Nachtschaltung, `*57` / `*59`+Nr Übernahme, `*66/#66` Telefonsperre, `#0` Dienste zurücksetzen
@@ -43,3 +44,9 @@ Optional Sprachausgabe: Piper in `/opt/tts/piper` (venv, `pip install piper-tts`
 - Passwörter, Schlüssel und Daten der Anlage gehören nicht ins Repository (siehe `.gitignore`)
 
 Die Netzadressen (192.168.178.x) sind die meiner Installation und müssen ggf. angepasst werden (`TZ_SERVER`, `installieren.sh`, `extensions.conf`).
+
+## Lizenz
+
+[MIT-0](LICENSE) (MIT No Attribution): Jeder darf den Code ohne Bedingungen nutzen, ändern und weitergeben – auch ohne Namensnennung. Ohne Gewähr.
+
+Asterisk, Piper und Coqui XTTS sind nicht Teil dieses Projekts und stehen unter eigenen Lizenzen (GPL-2.0, GPL-3.0, MPL-2.0; das XTTS-Modell unter CPML).

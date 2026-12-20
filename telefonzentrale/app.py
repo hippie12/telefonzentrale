@@ -1,9 +1,13 @@
 """Weboberfläche der Telefonzentrale."""
 import functools
 import hmac
+import io
+import json
 import os
 import re
 import secrets
+import signal
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -40,7 +44,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Strict",
-    MAX_CONTENT_LENGTH=64 * 1024,
+    MAX_CONTENT_LENGTH=1024 * 1024,
 )
 
 
@@ -590,6 +594,99 @@ def system():
 def system_neu_laden():
     d = sp.laden()
     uebernehmen(d, "Konfiguration neu erzeugt und Asterisk neu geladen.")
+    return redirect(url_for("system"))
+
+
+@app.get("/system/sicherung")
+@fehler_anzeigen
+def sicherung_herunterladen():
+    with ami() as a:
+        s = sp.sicherung_erstellen(a)
+    daten = json.dumps(s, ensure_ascii=False, indent=1).encode("utf-8")
+    name = f"telefonzentrale-sicherung-{time.strftime('%Y-%m-%d-%H%M')}.json"
+    return send_file(io.BytesIO(daten), mimetype="application/json", as_attachment=True, download_name=name, max_age=0)
+
+
+MAX_SICHERUNG = 512 * 1024
+AUSSTEHEND = os.path.join(os.path.dirname(sp.PFADE["daten"]), "wiederherstellen.json")
+
+
+@app.post("/system/wiederherstellen")
+@fehler_anzeigen
+def wiederherstellen_pruefen():
+    f = request.files.get("datei")
+    if not f or not f.filename:
+        raise sp.Eingabefehler("Bitte eine Sicherungsdatei auswählen.")
+    try:
+        obj = json.loads(f.read(MAX_SICHERUNG + 1)[:MAX_SICHERUNG + 1].decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise sp.Eingabefehler("Die Datei ist keine gültige Sicherung (kein JSON).")
+    d, astdb = sp.sicherung_pruefen(obj)
+    marke = secrets.token_urlsafe(16)
+    sp._atomar_schreiben(AUSSTEHEND, json.dumps({"marke": marke, "zeit": time.time(), "daten": d, "astdb": astdb},
+                                                ensure_ascii=False), 0o600)
+    session["wiederherstellen"] = marke
+    return render_template("wiederherstellen.html", d=d, astdb=astdb, erstellt=str(obj.get("erstellt", "unbekannt"))[:19])
+
+
+@app.post("/system/wiederherstellen/ausfuehren")
+@fehler_anzeigen
+def wiederherstellen_ausfuehren():
+    try:
+        with open(AUSSTEHEND, encoding="utf-8") as f:
+            w = json.load(f)
+    except (OSError, ValueError):
+        raise sp.Eingabefehler("Keine Sicherung zum Wiederherstellen vorhanden. Bitte die Datei erneut hochladen.")
+    finally:
+        try:
+            os.unlink(AUSSTEHEND)
+        except FileNotFoundError:
+            pass
+    if not hmac.compare_digest(w.get("marke", ""), session.pop("wiederherstellen", "-")) or time.time() - w.get("zeit", 0) > 900:
+        raise sp.Eingabefehler("Die Bestätigung ist abgelaufen. Bitte die Datei erneut hochladen.")
+    d, astdb = sp.sicherung_pruefen({"format": sp.SICHERUNG_FORMAT, "version": 1, "daten": w["daten"], "astdb": w["astdb"]})
+    with ami() as a:
+        sp.sicherung_ablegen(sp.sicherung_erstellen(a), "vor-wiederherstellung")
+        neu = sp.sicherung_einspielen(a, d, astdb)
+    hinten = False
+    for name in neu:
+        hinten = sp.ansage_erzeugen(name, d["ansagen"][name], d["ansage_stimmen"].get(name, d["stimme"])) or hinten
+    flash("Konfiguration wiederhergestellt. Der vorherige Stand ist auf dem MX gesichert."
+          + (f" {len(neu)} Ansage(n) neu erzeugt." if neu else "")
+          + (" Einige Ansagen entstehen noch im Hintergrund." if hinten else ""))
+    return redirect(url_for("system"))
+
+
+@app.route("/system/neustart/<dienst>", methods=["GET", "POST"])
+@fehler_anzeigen
+def neustart(dienst):
+    if dienst not in ("asterisk-sanft", "asterisk-sofort", "weboberflaeche"):
+        abort(404)
+    if request.method == "GET":
+        with ami() as a:
+            gespraeche = a.aktion("CoreStatus").get("CoreCurrentCalls", "0")
+        texte = {
+            "asterisk-sanft": ("Telefonanlage neu starten?", "Asterisk startet neu, sobald gerade niemand telefoniert "
+                               f"(zurzeit laufende Kanäle: {gespraeche}). Telefone melden sich danach von selbst wieder an.", "Neu starten, wenn frei"),
+            "asterisk-sofort": ("Telefonanlage sofort neu starten?", f"Alle laufenden Gespräche werden getrennt (zurzeit laufende Kanäle: {gespraeche}). "
+                                "Die Anlage ist etwa 10 Sekunden nicht erreichbar.", "Sofort neu starten"),
+            "weboberflaeche": ("Weboberfläche neu starten?", "Die Weboberfläche lädt ihr Programm neu. Telefonate sind nicht betroffen; "
+                               "die Seite ist ein paar Sekunden nicht erreichbar.", "Weboberfläche neu starten"),
+        }[dienst]
+        return render_template("bestaetigen.html", titel=texte[0], text=texte[1], knopf=texte[2],
+                               ziel=url_for("neustart", dienst=dienst), zurueck=url_for("system"))
+    if dienst == "weboberflaeche":
+        # gunicorn lädt bei SIGHUP Programm und Worker neu – kurz nach der Antwort
+        threading.Timer(1.0, os.kill, (os.getppid(), signal.SIGHUP)).start()
+        flash("Die Weboberfläche startet neu. Falls die Seite kurz nicht lädt: ein paar Sekunden warten.")
+        return redirect(url_for("system"))
+    try:
+        with ami() as a:
+            a.befehl("core restart when convenient" if dienst == "asterisk-sanft" else "core restart now")
+    except AmiFehler:
+        pass  # Asterisk trennt beim Neustart sofort die Verbindung – das ist hier der Erfolgsfall
+    flash("Asterisk startet neu, sobald niemand telefoniert." if dienst == "asterisk-sanft"
+          else "Asterisk startet neu. Nach etwa 10 Sekunden ist die Anlage wieder da.")
     return redirect(url_for("system"))
 
 

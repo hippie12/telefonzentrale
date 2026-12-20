@@ -461,3 +461,128 @@ def anrufliste(anzahl=300):
                     "dauer": int(z[6] or 0) if z[6].isdigit() else 0, "angenommen": z[7]})
     erg.reverse()
     return erg
+
+
+# ---------------------------------------------------------------------
+# Sicherung und Wiederherstellung der Konfiguration
+# ---------------------------------------------------------------------
+SICHERUNG_FORMAT = "telefonzentrale-sicherung"
+SICHERUNG_FAMILIEN = ("dnd", "cf", "cfart", "telsperre", "cfg", "telefonbuch", "sperre")
+_SICHER_TEXT = re.compile(r"^[^\x00-\x1f\x7f;\[\]=,<>\"\\]*$")  # nichts, was eine Konfigurationsdatei aufbrechen könnte
+
+
+def sicherung_erstellen(ami):
+    d = laden()
+    astdb = {f: ami.db_familie(f) for f in SICHERUNG_FAMILIEN}
+    return {"format": SICHERUNG_FORMAT, "version": 1,
+            "erstellt": time.strftime("%Y-%m-%d %H:%M:%S"), "daten": d, "astdb": astdb}
+
+
+def _text_pruefen(wert, wo, laenge=80):
+    if not isinstance(wert, str) or len(wert) > laenge or not _SICHER_TEXT.match(wert):
+        raise Eingabefehler(f"Sicherung ungültig: unerlaubter Wert bei „{wo}“.")
+    return wert
+
+
+def sicherung_pruefen(obj):
+    """Prüft eine hochgeladene Sicherung streng. Rückgabe: (daten, astdb)."""
+    if not isinstance(obj, dict) or obj.get("format") != SICHERUNG_FORMAT or obj.get("version") != 1:
+        raise Eingabefehler("Das ist keine Sicherung der Telefonzentrale (oder eine unbekannte Version).")
+    roh = obj.get("daten")
+    if not isinstance(roh, dict):
+        raise Eingabefehler("Sicherung ungültig: Einstellungen fehlen.")
+    d = copy.deepcopy(GRUNDDATEN)
+    for k in GRUNDDATEN:
+        if k in roh:
+            if type(roh[k]) is not type(GRUNDDATEN[k]):
+                raise Eingabefehler(f"Sicherung ungültig: „{k}“ hat das falsche Format.")
+            if isinstance(roh[k], dict):
+                d[k].update(roh[k])
+            else:
+                d[k] = roh[k]
+    # Nebenstellen
+    neben = {}
+    for nr, n in d["nebenstellen"].items():
+        if not NEBENSTELLE.fullmatch(str(nr)) or not isinstance(n, dict):
+            raise Eingabefehler(f"Sicherung ungültig: Nebenstelle „{nr}“.")
+        pw, pin = n.get("passwort", ""), str(n.get("pin_start", ""))
+        if not re.fullmatch(r"[A-Za-z0-9]{12,64}", str(pw)) or not re.fullmatch(r"\d{4,10}", pin):
+            raise Eingabefehler(f"Sicherung ungültig: Passwort oder PIN von Nebenstelle {nr}.")
+        try:
+            mg = max(1, min(5, int(n.get("max_geraete", 3))))
+        except (TypeError, ValueError):
+            raise Eingabefehler(f"Sicherung ungültig: Geräteanzahl von Nebenstelle {nr}.")
+        neben[nr] = dict(n, name=sauberer_name(str(n.get("name", ""))) or f"Nebenstelle {nr}",
+                         passwort=pw, pin_start=pin, mailbox=bool(n.get("mailbox", True)), max_geraete=mg)
+    d["nebenstellen"] = neben
+    # Anrufverteilung, Zeiten, Menü
+    e = d["eingang"]
+    if not isinstance(e.get("ziele"), list):
+        raise Eingabefehler("Sicherung ungültig: Anrufverteilung.")
+    e["ziele"] = [z for z in e["ziele"] if z in neben]
+    e["mailbox"] = e.get("mailbox") if e.get("mailbox") in neben else ""
+    e["danach"] = e.get("danach") if e.get("danach") in ("mailbox", "menue") else "mailbox"
+    try:
+        e["zeit"] = max(5, min(120, int(e.get("zeit", 25))))
+        d["intern"]["klingelzeit"] = max(5, min(120, int(d["intern"].get("klingelzeit", 25))))
+        d["menue"]["runden"] = max(1, min(5, int(d["menue"].get("runden", 2))))
+    except (TypeError, ValueError):
+        raise Eingabefehler("Sicherung ungültig: Klingelzeiten.")
+    zp = d["zeitplan"]
+    zp["aktiv"] = bool(zp.get("aktiv"))
+    tage = zp.get("tage") if isinstance(zp.get("tage"), dict) else {}
+    zp["tage"] = {}
+    for t, _ in TAGE:
+        v = tage.get(t)
+        if v is not None and not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) and zeit_ok(x) for x in v)):
+            raise Eingabefehler("Sicherung ungültig: Zeitplan.")
+        zp["tage"][t] = v
+    if not isinstance(d["menue"].get("tasten"), dict):
+        raise Eingabefehler("Sicherung ungültig: Sprachmenü.")
+    d["menue"]["tasten"] = {t: z for t, z in d["menue"]["tasten"].items()
+                            if re.fullmatch(r"[0-9]", str(t)) and (z in ("mailbox", "alle") or z in neben)}
+    # Ansagen und Stimmen
+    d["ansagen"] = {k: " ".join(str(d["ansagen"].get(k) or v).split())[:600] for k, v in STANDARD_ANSAGEN.items()}
+    d["stimme"] = d["stimme"] if stimme_ok(d["stimme"]) else "pico"
+    d["ansage_stimmen"] = {k: v for k, v in d["ansage_stimmen"].items() if k in STANDARD_ANSAGEN and stimme_ok(v)}
+    # Schalter aus der Asterisk-Datenbank
+    roh_db = obj.get("astdb") or {}
+    if not isinstance(roh_db, dict):
+        raise Eingabefehler("Sicherung ungültig: Schalter.")
+    astdb = {}
+    for fam in SICHERUNG_FAMILIEN:
+        werte = roh_db.get(fam) or {}
+        if not isinstance(werte, dict):
+            raise Eingabefehler(f"Sicherung ungültig: „{fam}“.")
+        astdb[fam] = {_text_pruefen(str(k), fam, 30): _text_pruefen(str(v), fam) for k, v in werte.items()}
+        if any("/" in k or " " in k for k in astdb[fam]):
+            raise Eingabefehler(f"Sicherung ungültig: Schlüssel in „{fam}“.")
+    return d, astdb
+
+
+def sicherung_ablegen(obj, anlass):
+    """Legt eine Sicherung auf dem MX ab (die letzten 10 bleiben)."""
+    verz = os.path.join(os.path.dirname(PFADE["daten"]), "sicherungen")
+    os.makedirs(verz, mode=0o700, exist_ok=True)
+    _atomar_schreiben(os.path.join(verz, f"{time.strftime('%Y-%m-%d-%H%M%S')}-{anlass}.json"),
+                      json.dumps(obj, ensure_ascii=False, indent=1), 0o600)
+    alte = sorted(f for f in os.listdir(verz) if f.endswith(".json"))
+    for f in alte[:-10]:
+        os.unlink(os.path.join(verz, f))
+
+
+def sicherung_einspielen(ami, d, astdb):
+    """Spielt geprüfte Daten ein. Rückgabe: Ansagen, die neu erzeugt werden müssen."""
+    alt = laden()
+    speichern(d)
+    erzeugen(d)
+    for fam, werte in astdb.items():
+        for k in list(ami.db_familie(fam)):
+            if k not in werte:
+                ami.db_loeschen(fam, k)
+        for k, v in werte.items():
+            ami.db_setzen(fam, k, v)
+    neu_laden(ami)
+    return [k for k in STANDARD_ANSAGEN
+            if alt["ansagen"].get(k) != d["ansagen"][k]
+            or alt["ansage_stimmen"].get(k, alt["stimme"]) != d["ansage_stimmen"].get(k, d["stimme"])]

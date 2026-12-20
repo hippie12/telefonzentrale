@@ -10,6 +10,19 @@
 <tr><td>Update-Prüfung (montags)</td><td>{% for z in update %}{{ z }}<br>{% else %}<span class="ruhig">noch nicht gelaufen</span>{% endfor %}</td></tr>
 </tbody></table>
 <form method="post" action="/system/neu-laden">{{ csrf_feld() }}<button class="zweit">Konfiguration neu erzeugen und laden</button></form></div>
+<div class="karte"><h2>Neu starten</h2>
+<p class="aktionen"><a class="knopf" href="/system/neustart/asterisk-sanft">Telefonanlage neu starten (wenn frei)</a>
+<a class="knopf zweit" href="/system/neustart/asterisk-sofort">Telefonanlage sofort neu starten</a>
+<a class="knopf zweit" href="/system/neustart/weboberflaeche">Weboberfläche neu starten</a></p>
+<p class="hilfetext">„Wenn frei“ wartet, bis niemand mehr telefoniert. Meist reicht schon „Konfiguration neu erzeugen und laden“ – ein Neustart ist nur nötig, wenn etwas hängt.</p></div>
+<div class="karte"><h2>Sicherung</h2>
+<p><a class="knopf" href="/system/sicherung">Sicherung herunterladen</a></p>
+<p class="hilfetext">Enthält alle Einstellungen der Weboberfläche (Nebenstellen, Verteilung, Zeitplan, Sprachmenü, Ansagetexte, Stimmen) und die Schalter vom Telefon (Anrufschutz, Umleitung, Sperre, Nachtschaltung, Telefonbuch, Sperrliste). Nicht enthalten: Nachrichten und Begrüßungen der Anrufbeantworter, Zugang zur FRITZ!Box.</p>
+<p class="hinweis warn">Die Datei enthält die Passwörter aller Nebenstellen. Sicher aufbewahren – nicht in Nextcloud, nicht per Mail.</p>
+<h3>Wiederherstellen</h3>
+<form method="post" action="/system/wiederherstellen" enctype="multipart/form-data" class="zeile">{{ csrf_feld() }}
+<input type="file" name="datei" accept=".json,application/json" aria-label="Sicherungsdatei" required><button class="zweit">Prüfen …</button></form>
+<p class="hilfetext">Die Datei wird zuerst geprüft und zusammengefasst; erst nach Bestätigung wird etwas geändert. Der aktuelle Stand wird vorher automatisch auf dem MX gesichert (<code>/var/lib/telefonzentrale/sicherungen/</code>, die letzten 10).</p></div>
 <div class="karte"><h2>Amtsleitung</h2><table><thead><tr><th>Name</th><th>Server</th><th>Status</th></tr></thead><tbody>
 {% for r in regs %}<tr><td>{{ r.ObjectName }}</td><td>{{ r.ServerUri }}</td><td class="{{ 'gruen' if r.Status == 'Registered' else 'rot' }}">{{ r.Status }}</td></tr>{% else %}<tr><td colspan="3" class="ruhig">Keine Amtsleitung eingerichtet. Auf dem MX: <code>sudo fritzbox-telefon-einrichten</code></td></tr>{% endfor %}
 </tbody></table></div>
@@ -21,5 +34,5 @@
 <tr><td><code>sudo telefonzentrale-passwort</code></td><td>Passwort dieser Weboberfläche setzen</td></tr>
 <tr><td><code>sudo fritzbox-telefon-einrichten</code></td><td>Zugang zur FRITZ!Box eintragen oder ändern</td></tr>
 <tr><td><code>sudo asterisk -r</code></td><td>Asterisk-Konsole (Profis)</td></tr>
-<tr><td><code>sudo systemctl restart asterisk telefonzentrale</code></td><td>beides neu starten</td></tr></tbody></table></div>
+<tr><td><code>sudo systemctl restart asterisk telefonzentrale</code></td><td>beides neu starten (falls die Weboberfläche nicht mehr reagiert)</td></tr></tbody></table></div>
 {% endblock %}

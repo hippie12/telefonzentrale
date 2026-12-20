@@ -1,0 +1,17 @@
+{% extends "basis.html" %}{% from "teile.html" import csrf_feld with context %}{% block titel %}Sicherung wiederherstellen{% endblock %}
+{% block inhalt %}
+<div class="karte schmal"><h1>Sicherung wiederherstellen?</h1>
+<p>Die Datei ist gültig. Sie stammt vom <strong>{{ erstellt }}</strong> und enthält:</p>
+<table class="werte"><tbody>
+<tr><td>Nebenstellen</td><td>{% for nr, n in d.nebenstellen | dictsort %}{{ nr }} {{ n.name }}{% if not loop.last %}, {% endif %}{% else %}keine{% endfor %}</td></tr>
+<tr><td>Von außen klingeln</td><td>{{ d.eingang.ziele | join(', ') or 'niemand' }} – danach {{ 'Sprachmenü' if d.eingang.danach == 'menue' else 'Anrufbeantworter' }}</td></tr>
+<tr><td>Zeitplan</td><td>{{ 'an' if d.zeitplan.aktiv else 'aus' }}</td></tr>
+<tr><td>Sprachmenü-Tasten</td><td>{{ d.menue.tasten | length }}</td></tr>
+<tr><td>Standardstimme</td><td>{{ d.stimme }}</td></tr>
+<tr><td>Telefonbuch / Sperrliste</td><td>{{ astdb.telefonbuch | length }} / {{ astdb.sperre | length }} Einträge</td></tr>
+<tr><td>Anrufschutz / Umleitungen</td><td>{{ astdb.dnd | length }} / {{ astdb.cf | length }}</td></tr>
+<tr><td>Nachtschaltung</td><td>{{ 'an' if 'nacht' in astdb.cfg else 'aus' }}</td></tr>
+</tbody></table>
+<p class="hinweis warn">Die aktuelle Konfiguration wird vollständig ersetzt. Nebenstellen, die es in der Sicherung nicht gibt, werden entfernt; ihre Geräte verlieren die Verbindung. Der jetzige Stand wird vorher auf dem MX gesichert.</p>
+<form method="post" action="/system/wiederherstellen/ausfuehren" class="aktionen">{{ csrf_feld() }}<button class="gefahr">Jetzt wiederherstellen</button><a class="knopf zweit" href="/system">Abbrechen</a></form></div>
+{% endblock %}
