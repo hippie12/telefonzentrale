@@ -19,7 +19,10 @@ from flask import Blueprint, Response, redirect, request
 
 from . import bereitstellung as bs
 
-REALM = "Telefonanlage"
+# Gleicher Realm wie Asterisk (PJSIP default_realm): Linphone legt Zugangsdaten je Realm ab.
+# Ein eigener CardDAV-Realm überschrieb dort den Realm des SIP-Kontos – danach scheiterte die
+# SIP-Anmeldung mit 401 (am 20.12.2026 an Nebenstelle 11 passiert).
+REALM = "asterisk"
 BASIS = "/carddav/"
 BUCH = "/carddav/telefonbuch/"
 D, C, CS = "DAV:", "urn:ietf:params:xml:ns:carddav", "http://calendarserver.org/ns/"

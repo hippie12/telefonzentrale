@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.9.1] – 2026-12-20
+
+### Behoben
+- **Linphone meldete sich nach dem Einrichten von CardDAV nicht mehr an** (401): CardDAV nutzte den Realm „Telefonanlage“, SIP den Realm „asterisk“. Linphone speichert die Zugangsdaten je Realm und schrieb beim CardDAV-Login den Realm des SIP-Kontos um. CardDAV verwendet jetzt denselben Realm wie Asterisk. Bereits betroffene Linphone-Installationen: im Konto den Realm leeren oder auf `asterisk` setzen
+
 ## [1.9.0] – 2026-12-20
 
 ### Neu
@@ -145,7 +150,8 @@ Erste veröffentlichte Version.
 - Anrufliste: Einträge wurden nicht geschrieben (Trennzeichen `;` ist in Asterisk ein Kommentar)
 - Anrufe vom Handy mit `+49…` wurden nicht nach draußen vermittelt
 
-[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.0...HEAD
+[Unveröffentlicht]: https://github.com/hippie12/telefonzentrale/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/hippie12/telefonzentrale/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/hippie12/telefonzentrale/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/hippie12/telefonzentrale/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/hippie12/telefonzentrale/compare/v1.7.0...v1.8.0
