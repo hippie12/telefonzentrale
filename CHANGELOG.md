@@ -10,6 +10,12 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.10.1] – 2026-12-22
+
+### Behoben
+- **Verpasste Anrufe wurden nicht gemeldet, wenn der Anrufer während des Klingelns auflegte.** Die Auswertung lag in einer `h`-Extension von `[eingang]`; legt der Anrufer auf, während Asterisk im Unterprogramm `[klingeln]` steht, wird diese nicht ausgeführt. Sie läuft jetzt als Hangup-Handler `[eingang-ende]` und damit nach jedem Anruf von außen – auch nach dem Sprachmenü
+- Dadurch kommt auch „ende“ für das Klingel-Signal (1.10.0) zuverlässig an
+
 ## [1.10.0] – 2026-12-22
 
 ### Neu
