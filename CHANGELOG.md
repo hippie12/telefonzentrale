@@ -10,6 +10,12 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.10.0] – 2026-12-22
+
+### Neu
+- **Klingeln an Home Assistant melden**: Bei Anrufen von außen schickt Asterisk `ereignis=klingelt`, beim Annehmen, beim Anrufbeantworter oder wenn der Anrufer auflegt `ereignis=ende` an einen zweiten Webhook (`HA_WEBHOOK_ANRUF` in `extensions_geheim.conf`). Gedacht für Lichtsignale u. Ä.; übertragen wird nur das Ereignis, keine Rufnummer. Ohne `HA_WEBHOOK_ANRUF` passiert nichts. Kurze Zeitlimits (1 s Verbindung, 2 s Antwort), damit kein Anruf auf Home Assistant wartet. Bei Nachtschaltung und gesperrten Nummern wird nichts gemeldet
+- `[klingeln]` nimmt als drittes Argument zusätzliche Dial-Optionen an
+
 ## [1.9.4] – 2026-12-20
 
 ### Geändert
