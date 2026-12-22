@@ -89,7 +89,12 @@ systemctl daemon-reload; systemctl enable telefonzentrale-bereitstellung >/dev/n
 install -m 644 "$Q/installation/telefonzentrale-kontakte.service" "$Q/installation/telefonzentrale-kontakte.timer" /etc/systemd/system/
 install -m 644 "$Q/installation/telefonzentrale-telefonbuch.service" "$Q/installation/telefonzentrale-telefonbuch.timer" /etc/systemd/system/
 install -m 644 "$Q/installation/telefonzentrale-systemlast.service" "$Q/installation/telefonzentrale-systemlast.timer" /etc/systemd/system/
+install -m 644 "$Q/installation/telefonzentrale-anrufmonitor.service" /etc/systemd/system/
 systemctl daemon-reload; systemctl enable --now telefonzentrale-telefonbuch.timer telefonzentrale-systemlast.timer >/dev/null 2>&1 || true
+# Anrufmonitor nur, wenn das Klingel-Signal für Home Assistant eingerichtet ist
+if grep -q "^HA_WEBHOOK_ANRUF=" /etc/asterisk/extensions_geheim.conf 2>/dev/null; then
+    systemctl enable telefonzentrale-anrufmonitor >/dev/null 2>&1; systemctl restart telefonzentrale-anrufmonitor
+fi
 [ -n "$(ls /var/lib/telefonzentrale/quellen/*-zugang.json 2>/dev/null)" ] && systemctl enable --now telefonzentrale-kontakte.timer >/dev/null 2>&1 || true
 systemctl daemon-reload
 systemctl restart asterisk

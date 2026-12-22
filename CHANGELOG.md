@@ -10,6 +10,15 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.12.0] – 2026-12-22
+
+### Neu
+- **Anrufmonitor der FRITZ!Box** (Dienst `telefonzentrale-anrufmonitor`): Wird ein Anruf von außen an einem DECT- oder analogen Telefon der FRITZ!Box angenommen, meldet er `ereignis=angenommen` und nach dem Auflegen `ereignis=ende` an den Klingel-Webhook (`HA_WEBHOOK_ANRUF`). Gespräche über Asterisk meldet weiterhin Asterisk selbst. Keine Zugangsdaten nötig, nur den Anrufmonitor einmal am Telefon mit `#96*5*` einschalten. Läuft nur, wenn `HA_WEBHOOK_ANRUF` gesetzt ist; Nebenstellen über `TZ_ANRUFMONITOR_NEBENSTELLEN` (Standard `0-2,10-19`)
+
+### Behoben
+- Wird ein Anruf an einem anderen Telefon angenommen, schickt Asterisk statt `ende` jetzt `ereignis=woanders` – das Ende des Gesprächs meldet dann der Anrufmonitor
+- Seit 1.10.1 wurden Anrufe, die an einem anderen Telefon (z. B. DECT an der FRITZ!Box) angenommen wurden, als **verpasst** gemeldet. Asterisk wertet jetzt die Auflege-Ursache aus (26 = woanders angenommen)
+
 ## [1.11.0] – 2026-12-22
 
 ### Neu

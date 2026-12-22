@@ -46,6 +46,7 @@
 <tr><td><code>/var/lib/telefonzentrale/sicherungen/</code> 🔒</td><td>automatische Sicherungen vor dem Wiederherstellen (die letzten 10)</td></tr>
 <tr><td><code>telefonzentrale-telefonbuch.timer</code></td><td>gleicht das Telefonbuch alle 2 Minuten ab: <code>systemctl list-timers</code>, Protokoll: <code>journalctl -u telefonzentrale-telefonbuch</code></td></tr>
 <tr><td><code>telefonzentrale-systemlast.timer</code></td><td>misst jede Minute die Auslastung des MX; Protokoll: <code>journalctl -u telefonzentrale-systemlast</code></td></tr>
+<tr><td><code>telefonzentrale-anrufmonitor.service</code></td><td>liest den Anrufmonitor der FRITZ!Box mit (Port 1012, einschalten mit <code>#96*5*</code>) und meldet Gespräche an FRITZ!Box-Telefonen an Home Assistant; läuft nur mit <code>HA_WEBHOOK_ANRUF</code>. Protokoll: <code>journalctl -u telefonzentrale-anrufmonitor</code></td></tr>
 <tr><td><code>/etc/systemd/system/telefonzentrale.service</code></td><td>Dienst: <code>sudo systemctl restart telefonzentrale</code></td></tr>
 <tr><td><code>/usr/local/sbin/telefonzentrale-passwort</code></td><td>Werkzeug zum Setzen des Admin-Passworts</td></tr>
 </tbody></table>

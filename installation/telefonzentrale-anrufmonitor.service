@@ -1,0 +1,26 @@
+[Unit]
+Description=Telefonzentrale: Anrufmonitor der FRITZ!Box mitlesen (Gespräche an DECT-Telefonen an Home Assistant melden)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=telefonzentrale
+Group=telefonzentrale
+# liest HA_WEBHOOK_ANRUF aus /etc/asterisk/extensions_geheim.conf (root:asterisk 640)
+SupplementaryGroups=asterisk
+WorkingDirectory=/opt/telefonzentrale
+ExecStart=/usr/bin/python3 -m telefonzentrale.anrufmonitor
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=60M
+
+[Install]
+WantedBy=multi-user.target
