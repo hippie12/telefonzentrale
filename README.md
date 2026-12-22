@@ -53,6 +53,7 @@ python3 tests/test_fritz_telefonbuch.py   # Telefonbuch-Abgleich mit simulierter
 python3 tests/test_kontakte.py            # Google/Outlook.com, Vorschläge, Verlauf (ohne Netz)
 python3 tests/test_ldap_verzeichnis.py    # Spiegeln ins LDAP-Verzeichnis (simuliert)
 python3 tests/test_carddav.py             # CardDAV-Adressbuch mit Digest-Anmeldung
+python3 tests/test_proxy.py               # Aufrufer-Adresse hinter lokalem Reverse Proxy
 ```
 
 ## Versionen

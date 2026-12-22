@@ -25,6 +25,7 @@ from . import bereitstellung as bs
 from . import speicher as sp
 from . import systemlast as sl
 from .ami import Ami, AmiFehler
+from .proxy import NurLokalerProxy
 
 KONFIG = {
     "ami_geheimnis": os.environ.get("TZ_AMI", "/etc/telefonzentrale/ami.conf"),
@@ -36,6 +37,7 @@ LEERLAUF = timedelta(minutes=30)
 HOECHSTENS = timedelta(hours=8)
 
 app = Flask(__name__, template_folder="vorlagen", static_folder="statisch")
+app.wsgi_app = NurLokalerProxy(app.wsgi_app)
 
 
 def _schluessel():

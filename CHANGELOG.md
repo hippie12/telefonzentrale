@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.13.0] – 2026-12-22
+
+### Neu
+- **Betrieb hinter einem Reverse Proxy** auf demselben Rechner (z. B. nginx mit eigenem Namen wie `telefon.home.example`): Kommt eine Anfrage von `127.0.0.1`, gilt die Adresse aus `X-Forwarded-For` als Aufrufer. Damit sperren Fehlversuche beim Anmelden, bei der Fernkonfiguration und bei CardDAV weiterhin nur das jeweilige Gerät statt aller Geräte hinter dem Proxy. Bei direktem Zugriff auf Port 8443 wird der Kopf ignoriert und lässt sich nicht fälschen. Der Proxy muss `X-Forwarded-For` auf `$remote_addr` setzen (nicht anhängen)
+
 ## [1.12.1] – 2026-12-22
 
 ### Behoben
