@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.11.0] – 2026-12-22
+
+### Neu
+- Klingel-Signal: beim Annehmen durch eine Nebenstelle kommt jetzt `ereignis=angenommen` (bisher `ende`); `ende` folgt nach dem Auflegen. Anrufbeantworter und Sprachmenü melden weiterhin `ende`
+
 ## [1.10.1] – 2026-12-22
 
 ### Behoben

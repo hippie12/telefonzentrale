@@ -8,7 +8,7 @@
 <tr><td><code>pjsip_fritzbox.conf</code> 🔒</td><td>Anmeldung an der FRITZ!Box (Leitung nach draußen)</td><td>ja</td></tr>
 <tr><td><code>extensions.conf</code></td><td>Wählplan: Kennzahlen, Klingeln, Umleitung, Sperren, Anrufe von außen. Wird bei jedem Update aus dem Projekt überschrieben.</td><td>nein – im Projekt ändern</td></tr>
 <tr><td><code>extensions_fritzbox.conf</code></td><td>Eingang von der FRITZ!Box, leitet nach <code>[eingang]</code></td><td>ja</td></tr>
-<tr><td><code>extensions_geheim.conf</code> 🔒</td><td>Webhook-Kennungen für Home Assistant: <code>HA_WEBHOOK</code> („Verpasste Anrufe“), optional <code>HA_WEBHOOK_ANRUF</code> (Klingeln und Ende in Echtzeit, z. B. für ein Lichtsignal)</td><td>ja</td></tr>
+<tr><td><code>extensions_geheim.conf</code> 🔒</td><td>Webhook-Kennungen für Home Assistant: <code>HA_WEBHOOK</code> („Verpasste Anrufe“), optional <code>HA_WEBHOOK_ANRUF</code> (Klingeln, Annehmen und Ende in Echtzeit, z. B. für ein Lichtsignal)</td><td>ja</td></tr>
 <tr><td><code>voicemail.conf</code></td><td>Anrufbeantworter-Grundeinstellungen (Sprache, Länge, PIN-Speicherort)</td><td>ja</td></tr>
 <tr><td><code>manager.conf</code>, <code>manager_geheim.conf</code> 🔒</td><td>Steuerzugang (AMI) für die Weboberfläche, nur 127.0.0.1</td><td>nein</td></tr>
 <tr><td><code>modules.conf</code></td><td>welche Asterisk-Module geladen werden (<code>autoload=no</code>)</td><td>ja, vorsichtig</td></tr>

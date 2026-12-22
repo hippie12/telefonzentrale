@@ -13,7 +13,7 @@ Einfache Weboberfläche für eine **Asterisk-22-Telefonanlage** (PJSIP) im Heimn
 - **Telefonbuch** (Namen für Anrufer von außen) mit **Abgleich zur FRITZ!Box in beide Richtungen** (`sudo fritzbox-telefonbuch-einrichten`), optional **Google Kontakte und Outlook.com** als nur lesende Quelle mit Vorschlägen zur Freigabe (`sudo kontakte-einrichten google|microsoft`) und **Verlauf** jeder Änderung mit Wiederherstellen; **LDAP-Verzeichnis** für Telefone (Linphone, OpenScape, Yealink, Snom), nur lesend und nur im Heimnetz (`sudo ldap-einrichten`); **Linphone-Fernkonfiguration** per geheimem Link/QR-Code je Nebenstelle; **CardDAV-Adressbuch** (nur lesen) für Linphone-Kontakte, DAVx⁵ und Thunderbird, **Sperrliste**, **Anrufliste** mit Filter
 - **Kennzahlen wie bei der OpenScape Business**: `*97/#97` Anrufschutz, `*11/*12/*13`+Ziel / `#1` Umleitung (alle/extern/intern), `*44/#44` Nachtschaltung, `*57` / `*59`+Nr Übernahme, `*66/#66` Telefonsperre, `#0` Dienste zurücksetzen
 - Wählsperren nach draußen (0900, 0137, Ausland …), Notrufe immer erlaubt
-- Meldung verpasster Anrufe an Home Assistant (Webhook), optional auch „klingelt“/„Ende“ in Echtzeit, z. B. für ein Lichtsignal (`HA_WEBHOOK_ANRUF`)
+- Meldung verpasster Anrufe an Home Assistant (Webhook), optional auch „klingelt“/„angenommen“/„Ende“ in Echtzeit, z. B. für ein Lichtsignal (`HA_WEBHOOK_ANRUF`)
 - Anleitungen: Linphone (Handy/PC), MicroSIP, GNOME Anrufe, OpenScape Desk Phone, andere SIP-Telefone, Funktionen, unterwegs per VPN, Fehlersuche, Dateien auf dem Server
 
 ## Aufbau
