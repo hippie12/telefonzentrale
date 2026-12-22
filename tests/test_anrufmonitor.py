@@ -29,6 +29,40 @@ pruefe("kaputte Zeilen werden ignoriert", lauf(["", "Unsinn", f"{D};CONNECT;9;x;
 pruefe("zwei Anrufe gleichzeitig", lauf([f"{D};RING;0;1;2;SIP0;", f"{D};RING;1;3;4;SIP0;", f"{D};CONNECT;1;11;3;",
                                           f"{D};DISCONNECT;0;0;", f"{D};DISCONNECT;1;9;"]), ["angenommen", "ende"])
 
+# Rückfrage von Asterisk („woanders angenommen?“) mit künstlicher Uhr
+uhr = [100.0]
+m = am.Monitor(lambda e: None, am.bereiche("0-2,10-19"), uhr=lambda: uhr[0])
+m.zeile(f"{D};RING;5;01701234567;0456;SIP0;")
+m.zeile(f"{D};CONNECT;5;10;01701234567;")
+pruefe("woanders: gleiche Nummer", m.woanders("01701234567", warten=0), True)
+pruefe("woanders: +49-Schreibweise", m.woanders("+491701234567", warten=0), True)
+pruefe("woanders: andere Nummer", m.woanders("01709999999", warten=0), False)
+uhr[0] += 61
+pruefe("woanders: nach 60 s vergessen", m.woanders("01701234567", warten=0), False)
+m.zeile(f"{D};RING;6;;0456;SIP0;")
+m.zeile(f"{D};CONNECT;6;11;;")
+pruefe("woanders: unterdrückte Nummer", m.woanders("", warten=0), True)
+pruefe("gleiche_nummer leer/gesetzt", am.gleiche_nummer("", "0170"), False)
+
+# Rückfrage über HTTP (echter kleiner Server auf einem freien Port)
+import urllib.request, urllib.error
+import time
+m2 = am.Monitor(lambda e: None, am.bereiche("0-2,10-19"))       # echte Uhr
+m2.zeile(f"{D};RING;7;;0456;SIP0;")
+m2.zeile(f"{D};CONNECT;7;12;;")
+srv = am.rueckfrage_starten(m2, port=0)
+port = srv.server_address[1]
+pruefe("HTTP ja", urllib.request.urlopen(f"http://127.0.0.1:{port}/woanders?nummer=", timeout=5).read(), b"ja")
+t0 = time.time()
+pruefe("HTTP nein", urllib.request.urlopen(f"http://127.0.0.1:{port}/woanders?nummer=0170", timeout=10).read(), b"nein")
+pruefe("HTTP nein wartet ~3 s", 2.5 < time.time() - t0 < 5, True)
+try:
+    urllib.request.urlopen(f"http://127.0.0.1:{port}/anderes", timeout=5); code = 200
+except urllib.error.HTTPError as e:
+    code = e.code
+pruefe("HTTP falscher Pfad → 404", code, 404)
+srv.shutdown()
+
 with tempfile.NamedTemporaryFile("w", delete=False, suffix=".conf") as f:
     f.write("; Kommentar\n[globals](+)\nHA_WEBHOOK=abc\nHA_WEBHOOK_ANRUF=xyz123\n")
 pruefe("Kennung lesen", am.webhook_kennung(f.name), "xyz123")

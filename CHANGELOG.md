@@ -10,6 +10,11 @@ Alle nennenswerten Änderungen an der Telefonzentrale. Das Format folgt
 
 ## [Unveröffentlicht]
 
+## [1.12.1] – 2026-12-22
+
+### Behoben
+- **An einem FRITZ!Box-Telefon (DECT/analog) angenommene Anrufe landeten weiter in „Verpasste Anrufe“**, und das Lichtsignal bekam gleichzeitig `ende` und `angenommen`. Die FRITZ!Box schickt Asterisk dabei Auflege-Ursache 16 (wie beim Auflegen des Anrufers), nicht 26 – die Prüfung aus 1.12.0 griff also nie. Asterisk fragt jetzt nach dem Auflegen den Anrufmonitor (`http://127.0.0.1:8095/woanders`, nur lokal, wartet bis zu 3 s auf die FRITZ!Box) und meldet nur dann `ende` und „verpasst“, wenn dort niemand angenommen hat. Läuft der Anrufmonitor nicht, gilt „nein“. `ereignis=woanders` entfällt wieder
+
 ## [1.12.0] – 2026-12-22
 
 ### Neu
